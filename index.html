@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ohya — One memory for all your coding agents</title>
-  <meta name="description" content="ohya keeps the sessions that Claude Code, Codex, Pi, and your other coding agents write on your machine. One command installs it. Your next session can search all of them. Local first. Open source.">
+  <meta name="description" content="ohya indexes local Claude Code, Codex, Pi, Antigravity, and OpenCode sessions into SQLite. Free and open source. Run locally, self-host a hub across devices, or use Ohya Cloud.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ohya">
   <meta property="og:title" content="ohya — One memory for all your coding agents">
-  <meta property="og:description" content="One command installs it. Your next agent session can search every session that your coding agents wrote on your machine.">
+  <meta property="og:description" content="One command installs it. Search past coding sessions across agents and devices from SQLite.">
   <meta property="og:image" content="assets/brand/social-preview.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
@@ -19,12 +19,15 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/brand/icon-small.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/brand/icon-512.png">
+  <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <noscript>
     <style>
       .cta-top,
       .tabs-panel > .tabs,
       button[data-copy],
+      .network-map figcaption span,
+      .chapters,
       .theme-btn {
         display: none;
       }
@@ -57,11 +60,12 @@
   <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
     <symbol id="i-prompt" viewBox="0 0 24 24"><path d="M5 7l5 5-5 5M13 17h6"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
-    <symbol id="i-files" viewBox="0 0 24 24"><path d="M8 7V3h7l4 4v12H8M15 3v4h4M4 9v12h11M11 12h4M11 15h4"/></symbol>
+    <symbol id="i-files" viewBox="0 0 24 24"><path d="M9 3h6l4 4v11H9V3zM15 3v4h4M12 11h4M12 14h4M9 7H5v14h11v-3"/></symbol>
     <symbol id="i-db" viewBox="0 0 24 24"><path d="M5 6c0-1.7 3.1-3 7-3s7 1.3 7 3v12c0 1.7-3.1 3-7 3s-7-1.3-7-3zM5 6c0 1.7 3.1 3 7 3s7-1.3 7-3M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3M5 18c0 1.7 3.1 3 7 3s7-1.3 7-3"/></symbol>
     <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-6 4zM8 9h8M8 12h5"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
     <symbol id="i-cross" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+    <symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
     <symbol id="i-arrow-d" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
     <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
     <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-9 9M11 6H5v13h13v-6"/></symbol>
@@ -70,12 +74,34 @@
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
     <symbol id="i-laptop" viewBox="0 0 24 24"><path d="M5 5h14v10H5zM3 18h18l-1.5-3h-15z"/></symbol>
     <symbol id="i-desktop" viewBox="0 0 24 24"><path d="M4 4h16v11H4zM12 15v4M8.5 19h7"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><path d="M4 5h16v5H4zM4 14h16v5H4zM8 7.5h.01M8 16.5h.01"/></symbol>
     <symbol id="i-pair" viewBox="0 0 24 24"><path d="M3 7h8v10H3zM13 7h8v10h-8zM11 12h2"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM5.5 20a6.5 6.5 0 0 1 13 0"/></symbol>
     <symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4 12h16M12 4c-2.5 2.2-4 5-4 8s1.5 5.8 4 8c2.5-2.2 4-5 4-8s-1.5-5.8-4-8z"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 4l1.8 5.2L19 11l-5.2 1.8L12 18l-1.8-5.2L5 11l5.2-1.8z"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+    <symbol id="i-apple" viewBox="0 0 24 24"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></symbol>
+    <symbol id="i-linux" viewBox="0 0 24 24"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></symbol>
+    <symbol id="i-claude" viewBox="0 0 24 24"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z" fill="#D97757"/></symbol>
+    <symbol id="i-openai" viewBox="0 0 24 24"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z" fill="#10A37F"/></symbol>
+    <symbol id="i-pi" viewBox="0 0 560 560">
+      <path d="M420 280H280V140H0V0H420V280Z"/>
+      <path d="M560 560H420V280H560V560Z"/>
+      <path d="M140 560H0V140H140V280H280V420H140V560Z"/>
+    </symbol>
+    <symbol id="i-opencode" viewBox="0 0 512 512">
+      <rect width="512" height="512" fill="#131010"/>
+      <path d="M320 224V352H192V224H320Z" fill="#5A5858"/>
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M384 416H128V96H384V416ZM320 160H192V352H320V160Z" fill="#ffffff"/>
+    </symbol>
+    <symbol id="i-mcp" viewBox="0 0 180 180">
+      <path d="M18 84.8528L85.8822 16.9706C95.2548 7.59798 110.451 7.59798 119.823 16.9706C129.196 26.3431 129.196 41.5391 119.823 50.9117L68.5581 102.177" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round"/>
+      <path d="M69.2652 101.47L119.823 50.9117C129.196 41.5391 144.392 41.5391 153.765 50.9117L154.118 51.2652C163.491 60.6378 163.491 75.8338 154.118 85.2063L92.7248 146.6C89.6006 149.724 89.6006 154.789 92.7248 157.913L105.331 170.52" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round"/>
+      <path d="M102.853 33.9411L52.6482 84.1457C43.2756 93.5183 43.2756 108.714 52.6482 118.087C62.0208 127.459 77.2167 127.459 86.5893 118.087L136.794 67.8822" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round"/>
+    </symbol>
+
     <symbol id="i-cloud" viewBox="0 0 48 32">
-      <g fill="var(--panel)" stroke="currentColor" stroke-width="1">
+      <g fill="var(--panel)" stroke="currentColor" stroke-width="1.5">
         <circle cx="14" cy="21" r="7"/><circle cx="24" cy="15" r="9"/><circle cx="35" cy="20" r="8"/><path d="M14 21h21v7H14z"/>
       </g>
       <g fill="var(--panel)" stroke="none">
@@ -90,19 +116,20 @@
     <div class="wrap site-head-in">
       <a class="brand" href="#top" aria-label="ohya, back to the top">
         <img class="logo logo-light" src="assets/brand/logo-light.svg" alt="ohya" width="92" height="30">
-        <img class="logo logo-dark" src="assets/brand/logo-dark.svg" alt="" width="92" height="30">
+        <img class="logo logo-dark" src="assets/brand/logo-dark.svg" alt="ohya" width="92" height="30">
       </a>
-      <nav class="site-nav" aria-label="Sections">
-        <a href="#first-value">First value</a>
-        <a href="#how-it-works">How it works</a>
-        <a href="#ask">What to ask</a>
-        <a href="#local">Yours alone</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sections">Menu</button>
+      <nav class="site-nav" id="sections" aria-label="Sections">
+        <a href="#ask">Demo</a>
+        <a href="#quick-start">Quick start</a>
+        <a href="#devices">Devices</a>
         <a href="#cloud">Cloud</a>
+        <a href="#measured">Benchmarks</a>
         <a href="#faq">FAQ</a>
       </nav>
       <div class="head-tools">
-        <a class="ext" href="https://github.com/nibzard/ohya">GitHub<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ext"/></svg></a>
-        <a class="head-cta" href="#install">Install</a>
+        <a class="head-gh" href="https://github.com/nibzard/ohya" aria-label="GitHub repository"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a>
+        <a class="head-cta" href="#setup">Install</a>
         <button class="theme-btn" type="button" aria-label="Switch to the dark theme">
           <svg class="i i-sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sun"/></svg>
           <svg class="i i-moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-moon"/></svg>
@@ -115,23 +142,36 @@
     <div class="hero-band">
       <section class="wrap hero" aria-labelledby="hero-title">
         <div class="hero-text">
-          <p class="eyebrow"><span>Pre-release</span><span class="sep" aria-hidden="true">·</span><span>Open source</span><span class="sep" aria-hidden="true">·</span><span>macOS and Linux</span></p>
+          <p class="eyebrow"><span>Pre-release</span><span class="sep" aria-hidden="true">·</span><span>Free and open source</span><span class="sep" aria-hidden="true">·</span><span><span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg>macOS</span> &amp; <span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-linux"/></svg>Linux</span></span></p>
           <h1 id="hero-title">One memory <span class="h1-dim">for all your coding agents.</span></h1>
-          <p class="lede">ohya keeps the sessions that your coding agents write on your machine. Your next session can search all of them.</p>
+          <p class="lede">Start in Claude Code on your laptop. Continue in Codex on a paired machine. Find past fixes and decisions across sessions.</p>
+          <p class="hero-actions"><a class="btn" href="#setup">Install ohya</a><a href="#ask">See the demo →</a></p>
         </div>
 
         <figure class="chat">
-          <p class="bubble bubble-you"><span class="sr">You: </span>Use ohya: what did we last try on the flaky checkout test, and what remains?</p>
-          <p class="chat-tool"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-db"/></svg>ohya · sql · 2 queries</p>
-          <div class="bubble bubble-agent">
-            <p class="bubble-k">Agent</p>
-            <p>On 14 December, Claude Code reran the test three times and then marked it skipped. On 11 December, a Codex session found the cause: a race in the fixture setup. Nobody fixed it yet.</p>
-            <p class="chips"><span class="chip">event 271104</span><span class="chip">event 268930</span></p>
+          <div class="chat-frame">
+            <div class="chat-bar">
+              <span class="chat-bar-k">Codex · new session</span>
+              <span class="chat-bar-tool"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-db"/></svg>ohya.sql <span>· 19 rows</span></span>
+            </div>
+            <div class="chat-turn chat-turn-you">
+              <p class="bubble-k">You</p>
+              <p>Did we run into time zone trouble with promos before? What did we decide?</p>
+            </div>
+            <div class="chat-turn chat-turn-agent">
+              <p class="bubble-k">Codex</p>
+              <p>In Claude Code, you traced the bug to the server’s local clock. Expired promotions stayed active in the evening. You decided to use UTC for promotion dates.</p>
+              <p class="chips"><span class="chip">event 5</span><span class="chip">event 62</span></p>
+            </div>
           </div>
-          <figcaption class="chat-cap"><b>Example.</b> The dates, the IDs, and the text are invented.</figcaption>
+          <figcaption class="chat-cap">Condensed from the <a class="inline-link" href="#ask">Shopfront recording</a>.
+            <button type="button" class="replay" hidden aria-label="Replay memory retrieval" title="Replay example">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 1.4 7"/></svg>
+            </button>
+          </figcaption>
         </figure>
 
-        <div class="cta hero-cta" data-tabs>
+        <div id="setup" class="cta hero-cta" data-tabs>
           <div class="cta-box">
             <div class="cta-top">
               <div class="tabs" role="tablist" aria-label="Ways to install">
@@ -145,12 +185,12 @@
               data-copy="curl -fsSL https://github.com/nibzard/ohya/releases/latest/download/install.sh | sh"
               data-copy-text="Copy command" data-copy-say="the install command">
               <code><span class="ps1">$</span>curl -fsSL https://github.com/<wbr>nibzard/<wbr>ohya/<wbr>releases/<wbr>latest/<wbr>download/<wbr>install.sh <span class="nw">| sh</span></code>
-              <p class="pane-note">For Linux x86-64, and for macOS without Homebrew.</p>
+              <p class="pane-note"><span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-linux"/></svg>Linux</span> x86-64, or <span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg>macOS</span> without Homebrew. <a class="inline-link" href="https://github.com/nibzard/ohya/releases/latest">Inspect the release</a></p>
             </div>
             <div class="cta-pane" role="tabpanel" id="pane-brew" aria-labelledby="tab-brew" tabindex="0" hidden
               data-copy="brew install nibzard/tap/ohya && ohya setup" data-copy-text="Copy command" data-copy-say="the Homebrew command">
               <code><span class="ps1">$</span>brew install nibzard/tap/ohya <span class="nw">&amp;&amp; ohya setup</span></code>
-              <p class="pane-note">For macOS with Homebrew, on Apple Silicon or Intel.</p>
+              <p class="pane-note"><span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg>macOS</span> with Homebrew (Apple Silicon or Intel).</p>
             </div>
             <div class="cta-pane" role="tabpanel" id="pane-agent" aria-labelledby="tab-agent" tabindex="0" hidden
               data-copy-text="Copy prompt" data-copy-say="the agent prompt">
@@ -166,10 +206,10 @@
    Pick one word from a session that it lists.
 4. Run `ohya search "&lt;that word&gt;"`. Show me one result with its event ID.
 5. Remind me to start a new session. The ohya tools load when a session starts.</pre>
-              <p class="pane-note">Paste it into the coding agent that you use on this machine. The agent does the steps and shows you one memory.</p>
+              <p class="pane-note">Paste into your coding agent. It installs ohya, runs checks, and pulls one memory.</p>
             </div>
           </div>
-          <p class="cta-note">The command installs ohya, sets up its memory, and connects the agents that it finds. No account. No payment.</p>
+          <p class="cta-note">Local by default. The installer indexes your sessions and connects detected agents. No account needed.</p>
         </div>
       </section>
     </div>
@@ -178,23 +218,71 @@
       <section class="wrap works" aria-labelledby="h-works">
         <h2 id="h-works" class="works-k">Works with</h2>
         <ul class="works-list">
-          <li>Claude Code</li>
-          <li>Codex</li>
-          <li>Pi</li>
-          <li>Antigravity</li>
-          <li>OpenCode 2.x</li>
-          <li>Any MCP client</li>
+          <li><svg class="agent-logo" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-claude"/></svg><span>Claude Code</span></li>
+          <li><svg class="agent-logo" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-openai"/></svg><span>Codex</span></li>
+          <li><svg class="agent-logo agent-logo-ink" viewBox="0 0 560 560" aria-hidden="true"><use href="#i-pi"/></svg><span>Pi</span></li>
+          <li><img class="agent-logo" src="assets/icons/antigravity.png" alt="" width="20" height="20"><span>Antigravity</span></li>
+          <li><svg class="agent-logo agent-logo-frame" viewBox="0 0 512 512" aria-hidden="true"><use href="#i-opencode"/></svg><span>OpenCode 2.x</span></li>
+          <li><svg class="agent-logo agent-logo-stroke" viewBox="0 0 180 180" aria-hidden="true"><use href="#i-mcp"/></svg><span>Any MCP client</span></li>
         </ul>
       </section>
     </div>
 
-    <section class="wrap topic" id="first-value" aria-labelledby="h-first-value">
+    <section class="wrap topic" id="ask" aria-labelledby="h-ask">
       <div class="topic-text">
-        <p class="kicker"><span class="kicker-num">01</span>First value</p>
-        <h2 id="h-first-value">Your first answer in three steps</h2>
-        <p class="topic-lede">One command, one wait, one question. There is no form and no setup screen.</p>
-        <p>The first value is a detail from your own past work, with the event ID that proves it. You do not write a summary or index anything by hand.</p>
-        <p>The ohya tools load when a session starts, so ask your question in a new session. From a terminal, run <code>ohya search</code> with a word from an old task.</p>
+        <h2 id="h-ask">Claude Code fixed it. Codex remembered why.</h2>
+        <p class="topic-lede">A developer flags a failing promotion test in Claude Code. Later, they open Codex to build a happy hour offer.</p>
+        <div class="chapters" role="group" aria-label="Play from a moment in the recording">
+          <button type="button" data-start="6" aria-controls="handoff">
+            <span>0:06</span><strong>Find the bug in Claude Code</strong>
+            <small>At midnight UTC, it’s still the previous day in Los Angeles. Expired offers stayed active.</small>
+          </button>
+          <button type="button" data-start="21" aria-controls="handoff">
+            <span>0:21</span><strong>Ask Codex in a fresh session</strong>
+            <small>“Did we run into time zone trouble with promos before? What did we decide?”</small>
+          </button>
+          <button type="button" data-start="29" aria-controls="handoff">
+            <span>0:29</span><strong>Check the sources</strong>
+            <small>Codex cites events 5 and 62 from Claude Code and checks the rule against the current code.</small>
+          </button>
+        </div>
+        <p class="more"><a class="ext" href="https://github.com/nibzard/ohya/tree/eb5b3001d8f9ace93cc2bd4a09c600e2900f2de5/demo">Inspect the sample project on GitHub ↗</a></p>
+      </div>
+      <div class="topic-fig">
+        <div class="tabs-panel" data-tabs>
+          <div class="tabs" role="tablist" aria-label="Explore the demo">
+            <button type="button" role="tab" id="qtab-video" aria-selected="true" aria-controls="qpane-video">Recording</button>
+            <button type="button" role="tab" id="qtab-text" aria-selected="false" aria-controls="qpane-text" tabindex="-1">Excerpts</button>
+            <button type="button" role="tab" id="qtab-macos" aria-selected="false" aria-controls="qpane-macos" tabindex="-1">macOS</button>
+          </div>
+          <div class="tabs-body" role="tabpanel" id="qpane-video" aria-labelledby="qtab-video" tabindex="0">
+            <video id="handoff" aria-label="Claude Code to Codex handoff in Shopfront" aria-describedby="recording-note" controls playsinline preload="none" width="1228" height="868" poster="assets/shopfront.webp" src="assets/shopfront.mp4?v=eb5b300"></video>
+            <p class="pane-note" id="recording-note">40 seconds · No audio · Recorded with a sample project. Agent work runs at 6× speed and typing at 3×.</p>
+          </div>
+          <div class="tabs-body" role="tabpanel" id="qpane-text" aria-labelledby="qtab-text" tabindex="0" hidden>
+            <div class="term excerpts">
+              <p><b>Claude Code · 0:18</b>I added a utc_today() helper, and is_active() now uses it. A comment on expires_on says the value is a UTC date and the promotion stays active through the end of that day in UTC.</p>
+              <p><b>Developer → Codex · 0:24</b>Next up: a happy-hour promo, 17:00-19:00 shop time. Did we run into time zone trouble with promos before? What did we decide?</p>
+              <p><b>Codex · 0:33</b>Yes. Promo expiry used the server’s local date while tests used UTC. On Los Angeles CI, those dates diverged in the evening, so expired promos stayed active. You explicitly decided to keep promo dates in UTC.</p>
+              <p>I’d define the window using the shop’s named time zone, accounting for daylight saving, then compare timezone-aware instants in UTC.</p>
+            </div>
+            <p class="pane-note">Selected lines from the recording. Codex cited events 5 and 62 after calling <code>ohya.sql</code>.</p>
+          </div>
+          <div class="tabs-body" role="tabpanel" id="qpane-macos" aria-labelledby="qtab-macos" tabindex="0" hidden>
+            <div class="app-shot">
+              <img src="assets/macos-menu-bar.webp" alt="Ohya macOS menu bar app showing live watching status for Claude Code, Codex, Pi, Antigravity, and OpenCode, storage size, and hub health." width="1312" height="802" loading="lazy">
+            </div>
+            <p class="pane-note">Optional <code>Ohya.app</code> (<span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg>macOS</span> 15+). Watch capture, search memory, and pair devices. <a class="inline-link" href="https://github.com/nibzard/ohya#macos-menu-bar-app">Download .dmg</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap topic" id="quick-start" aria-labelledby="h-quick-start">
+      <div class="topic-text">
+        <h2 id="h-quick-start">First answer in three steps</h2>
+        <p class="topic-lede">One command, a short wait, one question.</p>
+        <p>Start a new session to load the tools, or query right away with <code>ohya search</code>.</p>
         <p class="more"><a class="ext" href="https://github.com/nibzard/ohya#quick-start">Read more on GitHub<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
       </div>
       <div class="topic-fig">
@@ -202,22 +290,22 @@
           <li class="step">
             <div class="step-rail" aria-hidden="true"><span class="step-icon"><svg class="i" viewBox="0 0 24 24"><use href="#i-download"/></svg></span></div>
             <div class="step-body">
-              <div class="step-head"><h3>Install</h3><span class="step-time">1 command · 27 to 30 MB</span></div>
+              <div class="step-head"><h3>Install</h3><span class="step-time">1 command · 27–30 MB</span></div>
               <dl class="who">
-                <div><dt>You</dt><dd>Paste one command in a terminal.</dd></div>
-                <div><dt>ohya</dt><dd>Downloads and verifies the release, installs it, and runs setup.</dd></div>
+                <div><dt>You</dt><dd>Run one command in your terminal.</dd></div>
+                <div><dt>ohya</dt><dd>Verifies the release, installs the binary, and runs setup.</dd></div>
               </dl>
             </div>
           </li>
           <li class="step">
             <div class="step-rail" aria-hidden="true"><span class="step-icon"><svg class="i" viewBox="0 0 24 24"><use href="#i-files"/></svg></span></div>
             <div class="step-body">
-              <div class="step-head"><h3>Read</h3><span class="step-time">from 25 seconds</span></div>
+              <div class="step-head"><h3>Read</h3><span class="step-time">from 25 s</span></div>
               <dl class="who">
                 <div><dt>You</dt><dd>Nothing.</dd></div>
-                <div><dt>ohya</dt><dd>Reads the sessions that are already on your disk and follows the new ones.</dd></div>
+                <div><dt>ohya</dt><dd>Indexes existing sessions on disk and tails new ones.</dd></div>
               </dl>
-              <p class="step-note">Measured: 25 seconds for 40,020 events on a quiet disk. 4.2 to 7.4 minutes on a busy disk.</p>
+              <p class="step-note">Measured: 25 s for 40,020 events on a quiet disk (4.2–7.4 min busy).</p>
             </div>
           </li>
           <li class="step">
@@ -225,11 +313,11 @@
             <div class="step-body">
               <div class="step-head"><h3>Ask</h3><span class="step-time">1 question</span></div>
               <dl class="who">
-                <div><dt>You</dt><dd>Start a new agent session and paste:</dd></div>
+                <div><dt>You</dt><dd>Open a new session and paste:</dd></div>
               </dl>
               <p class="ask"><span class="ask-text">Use ohya to find the last work on this repository. What changed, what remains unfinished, and which events support your answer?</span><button class="ibtn" type="button" data-copy="Use ohya to find the last work on this repository. What changed, what remains unfinished, and which events support your answer?" data-copy-say="the question" aria-label="Copy the question"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg></button></p>
               <dl class="who">
-                <div><dt>ohya</dt><dd>Searches, reads the records, and answers with event IDs.</dd></div>
+                <div><dt>ohya</dt><dd>Queries SQLite and answers with event IDs.</dd></div>
               </dl>
             </div>
           </li>
@@ -237,294 +325,218 @@
       </div>
     </section>
 
-    <section class="wrap topic" id="how-it-works" aria-labelledby="h-how">
-      <div class="topic-text">
-        <p class="kicker"><span class="kicker-num">02</span>How it works</p>
+    <section class="wrap pipeline" id="how-it-works" aria-labelledby="h-how">
+      <div class="pipeline-head">
         <h2 id="h-how">Capture, store, recall</h2>
-        <p class="topic-lede">Three stages. No model in the path.</p>
-        <p>ohya does not summarize or embed your sessions. It keeps the records and lets your agent query them with SQL.</p>
-        <p>A query returns bounded rows, not a whole transcript. A parser upgrade derives the rows again from the stored originals, with <code>ohya rederive</code>.</p>
-        <p class="more"><a class="ext" href="https://github.com/nibzard/ohya#how-it-works">Read more on GitHub<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+        <p class="topic-lede">ohya stores transcripts on your machine without sending them to a model for indexing.</p>
       </div>
-      <div class="topic-fig">
-        <ol class="stages">
-          <li class="stage">
+      <ol class="stages">
+        <li class="stage">
+          <div class="stage-top">
             <span class="stage-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-files"/></svg></span>
-            <div>
-              <p class="stage-k">1 · Capture</p>
-              <h3>Reads what your agents already write</h3>
-              <p>ohya follows the session files of Claude Code, Codex, Pi, and Antigravity. It also mirrors the records of OpenCode 2.x. It changes nothing in them.</p>
-            </div>
-          </li>
-          <li class="stage-arrow" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><use href="#i-arrow-d"/></svg></li>
-          <li class="stage stage-accent">
+            <p class="stage-k">1 · Capture</p>
+          </div>
+          <h3>Reads what agents write</h3>
+          <p>Tails Claude Code, Codex, Pi, and Antigravity files, and mirrors OpenCode 2.x. Read-only: never edits your logs.</p>
+        </li>
+        <li class="stage-arrow" aria-hidden="true">
+          <svg class="i arrow-h" viewBox="0 0 24 24"><use href="#i-arrow-r"/></svg>
+          <svg class="i arrow-v" viewBox="0 0 24 24"><use href="#i-arrow-d"/></svg>
+        </li>
+        <li class="stage stage-accent">
+          <div class="stage-top">
             <span class="stage-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-db"/></svg></span>
-            <div>
-              <p class="stage-k">2 · Store</p>
-              <h3>Keeps every record, byte for byte</h3>
-              <p>One SQLite database on your disk holds the originals, the sessions and events derived from them, and a search index.</p>
-            </div>
-          </li>
-          <li class="stage-arrow" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><use href="#i-arrow-d"/></svg></li>
-          <li class="stage">
+            <p class="stage-k">2 · Store</p>
+          </div>
+          <h3>Stores original logs</h3>
+          <p>One database (<code>hub.db</code>) holds raw originals, derived sessions and events, and an FTS5 search index.</p>
+        </li>
+        <li class="stage-arrow" aria-hidden="true">
+          <svg class="i arrow-h" viewBox="0 0 24 24"><use href="#i-arrow-r"/></svg>
+          <svg class="i arrow-v" viewBox="0 0 24 24"><use href="#i-arrow-d"/></svg>
+        </li>
+        <li class="stage">
+          <div class="stage-top">
             <span class="stage-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chat"/></svg></span>
-            <div>
-              <p class="stage-k">3 · Recall</p>
-              <h3>Answers with sources</h3>
-              <p>An agent calls two tools: <code>sql</code> to query and <code>annotate</code> to tag. It reads the records and cites the event IDs.</p>
-            </div>
-          </li>
-        </ol>
-        <p class="stage-extra">
-          <span class="stage-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pair"/></svg></span>
-          <span><b>Optional · Add a device.</b> Pair a second machine with one code. Devices sync over an encrypted network, and the hub opens no port.</span>
-        </p>
-      </div>
+            <p class="stage-k">3 · Recall</p>
+          </div>
+          <h3>Answers with sources</h3>
+          <p>Two MCP tools: <code>sql</code> to query and <code>annotate</code> to tag. Agents inspect records and cite event IDs.</p>
+        </li>
+      </ol>
+
     </section>
 
-    <section class="wrap topic" id="ask" aria-labelledby="h-ask">
-      <div class="topic-text">
-        <p class="kicker"><span class="kicker-num">03</span>What to ask</p>
-        <h2 id="h-ask">Questions your next session can answer</h2>
-        <p class="topic-lede">Ask in plain words. The agent searches, reads the records, and cites event IDs.</p>
-        <ul class="qlist">
-          <li><b>Hand off work.</b> Find what Claude Code last tried in this repository, including failed approaches and remaining work.</li>
-          <li><b>Recall a fix.</b> Have we seen this error before? Find the diagnosis and how the fix was verified.</li>
-          <li><b>Understand a decision.</b> Find the discussion behind this design and the alternatives we considered.</li>
-          <li><b>Resume a project.</b> Find the relevant prior sessions and summarize where work stopped.</li>
-        </ul>
-        <p>An old plan can be out of date. Check the current files and tests before you act on a remembered answer.</p>
-        <p class="more"><a class="ext" href="https://github.com/nibzard/ohya#what-agents-can-ask">Read more on GitHub<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
-      </div>
-      <div class="topic-fig">
-        <div class="tabs-panel" data-tabs>
-          <div class="tabs" role="tablist" aria-label="Where to ask">
-            <button type="button" role="tab" id="qtab-term" aria-selected="true" aria-controls="qpane-term">In a terminal</button>
-            <button type="button" role="tab" id="qtab-agent" aria-selected="false" aria-controls="qpane-agent" tabindex="-1">In an agent session</button>
-          </div>
-          <div class="tabs-body" role="tabpanel" id="qpane-term" aria-labelledby="qtab-term" tabindex="0">
-            <div class="term">
-              <p class="term-cmd"><span class="ps1">$</span>ohya search "flaky test"<button class="ibtn" type="button" data-copy='ohya search "flaky test"' data-copy-say="the command" aria-label="Copy the command"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg></button></p>
-              <div class="hits">
-                <p class="hit"><b>#271104</b><span class="hit-agent">claude-code</span><span>github.com/you/app</span><span class="hit-time">2026-12-14T09:41:07Z</span></p>
-                <p class="hit-excerpt">...reran the flaky test three times, then marked it skipped...</p>
-                <p class="hit-show">ohya show claude-code:laptop:0f3a</p>
-              </div>
-              <div class="hits">
-                <p class="hit"><b>#268930</b><span class="hit-agent">codex</span><span>github.com/you/app</span><span class="hit-time">2026-12-11T17:02:33Z</span></p>
-                <p class="hit-excerpt">...the flaky test was a race in the fixture setup...</p>
-                <p class="hit-show">ohya show codex:laptop:91c0</p>
-              </div>
-            </div>
-            <p class="pane-note">Example. The IDs, the times, and the excerpts are invented. The layout is the one that the command prints.</p>
-          </div>
-          <div class="tabs-body" role="tabpanel" id="qpane-agent" aria-labelledby="qtab-agent" tabindex="0" hidden>
-            <div class="term">
-              <p class="term-q"><b>you</b><span>Use ohya: have we seen this error before? Find the diagnosis and how the fix was verified.</span></p>
-              <p class="term-a"><b>agent</b><span class="a-body">Yes, in a Codex session on 12 November. The cause was a stale token cache. The fix clears the cache at startup, and a new test covers it.<span class="chips"><span class="chip">event 263410</span><span class="chip">event 263488</span></span></span></p>
-            </div>
-            <p class="pane-note">Example. The date, the IDs, and the text are invented.</p>
-          </div>
+    <section class="wrap network" id="devices" aria-labelledby="h-devices">
+      <h2 id="h-devices">One memory. Every machine.</h2>
+      <p class="topic-lede">Pair your devices with one hub. A decision you make on your laptop is available to an agent on a remote server.</p>
+      <figure class="network-map">
+        <figcaption>Illustrated handoff <span>Select a device to see what its agent recalls</span></figcaption>
+        <div class="endpoints" role="group" aria-label="Choose the device that recalls a session">
+          <button type="button" disabled aria-pressed="false" data-source="1" data-result="Claude Code finds the test Pi added for expired promotions.">
+            <svg class="hardware" viewBox="0 0 168 104" aria-hidden="true">
+              <rect x="21" y="12" width="126" height="79" rx="6"/>
+              <rect class="screen" x="27" y="18" width="114" height="66" rx="2"/>
+              <path d="M27 29h114M33 24h1m4 0h1m4 0h1M39 42l5 4-5 4m10 0h7M39 60h37m6 0h21M39 68h16m5 0h32"/>
+              <path class="lit" d="M62 46h46M99 68h13"/>
+              <path fill="var(--well)" d="M5 89h158q-3 8-14 8H19Q8 97 5 89Z"/>
+              <path d="M70 89l3 3h22l3-3"/>
+            </svg>
+            <strong>Laptop</strong>
+            <span><svg class="agent-logo" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-claude"/></svg>Claude Code</span>
+          </button>
+          <button type="button" disabled aria-pressed="false" data-source="2" data-result="Pi finds the failing promotion test that Codex ran on the server.">
+            <svg class="hardware" viewBox="0 0 168 104" aria-hidden="true">
+              <path d="M74 75l-2 17-11 3v2h46v-2l-11-3-2-17Z"/>
+              <rect x="13" y="5" width="142" height="77" rx="5"/>
+              <rect class="screen" x="19" y="11" width="130" height="64" rx="1"/>
+              <path d="M19 22h130M25 17h1m4 0h1m4 0h1M50 22v53M26 32h14m-14 8h17m-17 8h10M61 33h21m5 0h31M69 51h16m6 0h34M61 61h14"/>
+              <path class="lit" d="M68 42h35m6 0h19M26 56h14"/>
+            </svg>
+            <strong>Workstation</strong>
+            <span><svg class="agent-logo agent-logo-ink" viewBox="0 0 560 560" aria-hidden="true"><use href="#i-pi"/></svg>Pi</span>
+          </button>
+          <button type="button" disabled aria-pressed="true" data-source="0" data-result="Codex recalls the decision from Claude Code to use UTC for promotion dates.">
+            <svg class="hardware" viewBox="0 0 168 104" aria-hidden="true">
+              <path d="M26 34l14-20h88l14 20M32 55h104v10H32zM32 77h104v10H32z"/>
+              <g id="server-unit">
+                <rect x="26" y="33" width="116" height="20" rx="3"/>
+                <rect class="screen" x="33" y="39" width="48" height="8" rx="1"/>
+                <path d="M88 40v6m4-6v6m4-6v6m4-6v6m4-6v6"/>
+                <path class="lit" d="M119 43h2m6 0h2"/>
+              </g>
+              <use href="#server-unit" y="22"/><use href="#server-unit" y="44"/>
+            </svg>
+            <strong>Remote server</strong>
+            <span><svg class="agent-logo" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-openai"/></svg>Codex</span>
+          </button>
         </div>
-        <p class="stage-extra">
-          <span class="stage-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></span>
-          <span><b>Check a claim.</b> Each answer names event IDs. Run <code>ohya show</code> with the session ID of a search result to read its newest events.</span>
-        </p>
+        <svg class="routes" viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M100 0V26Q100 36 110 36H260Q270 36 270 46V80" pathLength="100"/>
+          <path d="M300 0V80" pathLength="100"/>
+          <path d="M500 0V26Q500 36 490 36H340Q330 36 330 46V80" pathLength="100"/>
+        </svg>
+        <div class="memory-node">
+          <img class="logo-light" src="assets/brand/logo-light.svg" alt="ohya" width="66">
+          <img class="logo-dark" src="assets/brand/logo-dark.svg" alt="ohya" width="66">
+          <span>Shared hub</span>
+        </div>
+        <p class="handoff-result" role="status">Codex recalls the decision from Claude Code to use UTC for promotion dates.</p>
+      </figure>
+    </section>
+
+    <section class="wrap deployment" id="local" aria-labelledby="h-local">
+      <h2 id="h-local">Choose where your memory lives</h2>
+      <div class="plans">
+        <article id="machine">
+          <h3>Local</h3>
+          <b>Free</b>
+          <p>Use several agents on one machine. Your sessions stay on disk. No account or telemetry.</p>
+          <a class="inline-link" href="#setup">Install ohya →</a>
+        </article>
+        <article id="hub">
+          <h3>Self-hosted hub</h3>
+          <b>Free</b>
+          <p>Run <code>ohya setup --hub</code> on one machine. Pair your other devices with a one-time code and sync over an encrypted relay.</p>
+          <a class="inline-link" href="https://github.com/nibzard/ohya#share-memory-across-machines">Setup guide on GitHub ↗</a>
+        </article>
+        <article id="cloud">
+          <h3>Ohya Cloud</h3>
+          <b>$5/month · Planned</b>
+          <p>Keep devices in sync while your laptop is offline. Ohya Cloud will store and index sessions on its servers. Planned features include encrypted backups and data export.</p>
+          <form id="waitlist" action="api/waitlist" method="post">
+            <label for="waitlist-email">Get an email when Ohya Cloud is available.</label>
+            <div class="signup">
+              <input id="waitlist-email" type="email" name="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required>
+              <button type="submit" class="btn">Join waitlist</button>
+            </div>
+            <p role="status"></p>
+          </form>
+        </article>
       </div>
     </section>
 
     <section class="wrap measured" id="measured" aria-labelledby="h-measured">
-      <p class="kicker">Measured</p>
-      <h2 id="h-measured">36 correct answers out of 36</h2>
-      <p class="topic-lede">One model, <code>glm-5.3</code>, answered 12 questions three times with each setup. Each setup read the same saved sessions. Date of the results: 2026-11-23.</p>
+      <p class="kicker">Benchmarks</p>
+      <h2 id="h-measured">74% less context read</h2>
+      <p class="topic-lede">Compared with searching raw transcripts, ohya cut the output the model read from 788 KB to 207 KB. The model answered all 12 questions correctly in each of three runs.</p>
+      <a class="inline-link" href="https://github.com/nibzard/ohya#how-ohya-compares">View the benchmark on GitHub ↗</a>
       <ul class="stats">
-        <li><b>36/36</b><span>correct answers, with no timeouts</span></li>
-        <li><b>45%</b><span>less wall time than raw transcript search</span></li>
-        <li><b>74%</b><span>less tool output to read</span></li>
-        <li><b>44%</b><span>less money</span></li>
+        <li><b>36/36</b><span>correct, 0 timeouts</span></li>
+        <li><b>45%</b><span>less time vs. raw</span></li>
+        <li class="output-saving"><b>74%</b><span>less output read</span></li>
+        <li><b>44%</b><span>lower token cost</span></li>
       </ul>
       <div class="table-wrap">
         <table class="bench">
+          <caption class="sr">Benchmark results for 12 questions, 3 runs each</caption>
           <thead>
             <tr>
-              <th scope="col">All 12 questions</th>
-              <th scope="col"><span class="sw sw-dim"></span>Raw transcripts</th>
-              <th scope="col"><span class="sw sw-dim"></span>Atuin v18.25.1</th>
-              <th scope="col" class="col-ohya"><span class="sw sw-accent"></span>ohya</th>
+              <th scope="col">Metric</th>
+              <th scope="col"><span class="th-full">Raw transcripts</span><span class="th-short">Raw</span></th>
+              <th scope="col">Atuin</th>
+              <th scope="col" class="col-ohya">ohya</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <th scope="row">Correct answers</th>
-              <td data-label="Raw transcripts">35 / 36</td>
-              <td data-label="Atuin v18.25.1">35 / 36</td>
-              <td class="col-ohya" data-label="ohya">36 / 36</td>
-            </tr>
-            <tr>
-              <th scope="row">Timeouts</th>
-              <td data-label="Raw transcripts">1</td>
-              <td data-label="Atuin v18.25.1">1</td>
-              <td class="col-ohya" data-label="ohya">0</td>
-            </tr>
-            <tr>
-              <th scope="row">Total wall time</th>
-              <td data-label="Raw transcripts"><span class="val">1,792 s</span><span class="bar"><span class="fill fill-dim" style="--v: 100%"></span></span></td>
-              <td data-label="Atuin v18.25.1"><span class="val">1,235 s</span><span class="bar"><span class="fill fill-dim" style="--v: 68.9%"></span></span></td>
-              <td class="col-ohya" data-label="ohya"><span class="val">992 s</span><span class="bar"><span class="fill fill-accent" style="--v: 55.4%"></span></span></td>
-            </tr>
-            <tr>
-              <th scope="row">Tool calls</th>
-              <td data-label="Raw transcripts"><span class="val">354</span><span class="bar"><span class="fill fill-dim" style="--v: 100%"></span></span></td>
-              <td data-label="Atuin v18.25.1"><span class="val">205</span><span class="bar"><span class="fill fill-dim" style="--v: 57.9%"></span></span></td>
-              <td class="col-ohya" data-label="ohya"><span class="val">128</span><span class="bar"><span class="fill fill-accent" style="--v: 36.2%"></span></span></td>
-            </tr>
-            <tr>
-              <th scope="row">Tool output read</th>
-              <td data-label="Raw transcripts"><span class="val">788 KB</span><span class="bar"><span class="fill fill-dim" style="--v: 100%"></span></span></td>
-              <td data-label="Atuin v18.25.1"><span class="val">544 KB</span><span class="bar"><span class="fill fill-dim" style="--v: 69%"></span></span></td>
-              <td class="col-ohya" data-label="ohya"><span class="val">207 KB</span><span class="bar"><span class="fill fill-accent" style="--v: 26.3%"></span></span></td>
-            </tr>
-            <tr>
-              <th scope="row">Total cost</th>
-              <td data-label="Raw transcripts"><span class="val">$8.03</span><span class="bar"><span class="fill fill-dim" style="--v: 100%"></span></span></td>
-              <td data-label="Atuin v18.25.1"><span class="val">$5.25</span><span class="bar"><span class="fill fill-dim" style="--v: 65.4%"></span></span></td>
-              <td class="col-ohya" data-label="ohya"><span class="val">$4.53</span><span class="bar"><span class="fill fill-accent" style="--v: 56.4%"></span></span></td>
-            </tr>
+            <tr><th scope="row">Correct</th><td>35/36</td><td>35/36</td><td class="col-ohya">36/36</td></tr>
+            <tr><th scope="row">Wall time</th><td>1,792 s</td><td>1,235 s</td><td class="col-ohya">992 s</td></tr>
+            <tr><th scope="row">Tool calls</th><td>354</td><td>205</td><td class="col-ohya">128</td></tr>
+            <tr><th scope="row">Output read</th><td>788 KB</td><td>544 KB</td><td class="col-ohya output-saving">207 KB</td></tr>
+            <tr><th scope="row">Cost</th><td>$8.03</td><td>$5.25</td><td class="col-ohya">$4.53</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Raw transcript search means that the agent read the transcript files with <code>Bash</code>, <code>Grep</code>, and <code>Read</code>.</p>
       <details class="caveat">
-        <summary>What the table does not show</summary>
-        <p>On simple local keyword lookups, Atuin was faster and cheaper. On the 11 questions that need no second device, Atuin took 779 s for $3.79, and ohya took 922 s for $4.15. A later run on the 5 affected questions cut the wall time of ohya by 26% and its cost by 18%.</p>
-        <p>A run that timed out reported no cost. That cost is missing from the totals of the two other setups.</p>
-        <p>One model answered 12 questions one day. Your results can differ.</p>
-        <p><a class="ext" href="https://github.com/nibzard/ohya#how-ohya-compares">Method and all tables<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+        <p>We tested <code>glm-5.3</code> on the same sessions on 23 November 2026.</p>
+        <summary>Methodology &amp; caveats</summary>
+        <p>Raw search used <code>Bash</code>, <code>Grep</code>, and <code>Read</code> on raw session files. Atuin is v18.25.1. Each timed-out run (1 for raw, 1 for Atuin) reported no spend, so its cost is missing from the totals.</p>
+        <p>On the 11 single-device keyword questions, Atuin was faster (779 s, $3.79) than ohya (922 s, $4.15); a later run on the 5 affected questions cut ohya's wall time by 26% and cost by 18%. Single model, one test run—your results will vary.</p>
       </details>
-    </section>
-
-    <section class="wrap topic" id="local" aria-labelledby="h-local">
-      <div class="topic-text">
-        <p class="kicker"><span class="kicker-num">04</span>Yours alone</p>
-        <h2 id="h-local">Your sessions stay on your machine</h2>
-        <p class="topic-lede">ohya is local first. The cloud is optional.</p>
-        <ul class="checks">
-          <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span>No account, and no usage report leaves your machine.</span></li>
-          <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span>The hub opens no port. A device reaches it only through the encrypted network that you pair.</span></li>
-          <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span>No model reads your sessions to summarize or embed them.</span></li>
-          <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span>Nothing is deleted automatically. <code>ohya purge</code> shows a plan first and deletes only with <code>--apply</code>.</span></li>
-          <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span><code>ohya uninstall</code> removes the service and the agent entries. It keeps your memory.</span></li>
-          <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span>Tokens and keys that look like secrets are replaced before a result leaves the hub. The check does its best. It is not a guarantee.</span></li>
-        </ul>
-        <p>Claude Code deletes its transcripts after 30 days by default. ohya keeps every record that it reads, until you decide otherwise.</p>
-        <p class="more"><a class="ext" href="https://github.com/nibzard/ohya#why-ohya">Read more on GitHub<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
-      </div>
-      <div class="topic-fig">
-        <div class="dg dg-local">
-          <div class="machine">
-            <p class="dg-label">Your machine</p>
-            <div class="machine-row">
-              <div class="machine-agents">
-                <p class="dg-label">Your agents</p>
-                <p class="tags"><span class="tag">Claude Code</span><span class="tag">Codex</span><span class="tag">Pi</span><span class="tag">Antigravity</span><span class="tag">OpenCode 2.x</span></p>
-              </div>
-              <div class="machine-link" aria-hidden="true">
-                <p class="link link-out"><span class="line"></span><svg class="i head" viewBox="0 0 24 24"><use href="#i-chev-r"/></svg><span>session files</span></p>
-                <p class="link link-in"><svg class="i head" viewBox="0 0 24 24"><use href="#i-chev-r"/></svg><span class="line"></span><span>search</span></p>
-              </div>
-              <div class="hub">
-                <p class="hub-name"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-db"/></svg>hub.db</p>
-                <p class="hub-band hatch"><span>originals</span></p>
-                <p class="hub-band hub-band-accent">sessions · events · index</p>
-              </div>
-            </div>
-          </div>
-          <ul class="outside">
-            <li><span class="cross" aria-hidden="true"><span class="line"></span><svg class="i head" viewBox="0 0 24 24"><use href="#i-chev-r"/></svg><svg class="i" viewBox="0 0 24 24"><use href="#i-cross"/></svg></span><svg class="i big" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user"/></svg><span>an account</span></li>
-            <li><span class="cross" aria-hidden="true"><span class="line"></span><svg class="i head" viewBox="0 0 24 24"><use href="#i-chev-r"/></svg><svg class="i" viewBox="0 0 24 24"><use href="#i-cross"/></svg></span><svg class="i big" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-globe"/></svg><span>an open port</span></li>
-            <li><span class="cross" aria-hidden="true"><span class="line"></span><svg class="i head" viewBox="0 0 24 24"><use href="#i-chev-r"/></svg><svg class="i" viewBox="0 0 24 24"><use href="#i-cross"/></svg></span><svg class="i big" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spark"/></svg><span>a model that reads your sessions</span></li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <section class="wrap topic" id="cloud" aria-labelledby="h-cloud">
-      <div class="topic-text">
-        <p class="kicker"><span class="kicker-num">05</span>Ohya Cloud</p>
-        <h2 id="h-cloud">A hub that stays on when your laptop is off</h2>
-        <p class="topic-lede">Optional. Start local. Move when you want to.</p>
-        <ul class="checks">
-          <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span>Your agents reach the same memory from every device that you pair, with the first one off.</span></li>
-          <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span>Encrypted backups go off-site.</span></li>
-          <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span>Export the hub and self-host it at any time.</span></li>
-        </ul>
-        <p>One trade: Ohya Cloud must read your sessions to index and search them. Local ohya does not leave your machine.</p>
-        <p class="price"><b>$5 a month</b> when it opens.<span class="status">Not open yet</span></p>
-        <p class="more"><b>Start local today.</b> <a class="more-link" href="#install">Install ohya</a></p>
-      </div>
-      <div class="topic-fig">
-        <div class="dg dg-cloud">
-          <p class="dg-label">Off-site</p>
-          <div class="cloud-box">
-            <div class="cloud-head">
-              <svg class="i-cloud" viewBox="0 0 48 32" aria-hidden="true"><use href="#i-cloud"/></svg>
-              <p><b>Ohya Cloud</b><span>the managed hub</span></p>
-            </div>
-            <div class="hub">
-              <p class="hub-name"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-db"/></svg>hub.db</p>
-              <p class="hub-band hatch"><span>originals</span></p>
-              <p class="hub-band hub-band-accent">sessions · events · index</p>
-            </div>
-          </div>
-          <div class="tree">
-            <ul class="devices">
-              <li><svg class="i big" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-laptop"/></svg><span>laptop</span></li>
-              <li><svg class="i big" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-desktop"/></svg><span>desktop</span></li>
-              <li><svg class="i big" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-laptop"/></svg><span>another laptop</span></li>
-            </ul>
-          </div>
-          <p class="dg-note">Your devices · paired with one code</p>
-        </div>
-      </div>
     </section>
 
     <section class="wrap faq" id="faq" aria-labelledby="h-faq">
-      <p class="kicker">Questions</p>
-      <h2 id="h-faq">Before you ask</h2>
+      <h2 id="h-faq">Common questions</h2>
       <details>
         <summary>Which agents does ohya work with?</summary>
-        <p>It connects the ohya tools to Claude Code, Codex, Pi, and Antigravity. It also reads the history of OpenCode 2.x. Any client of the Model Context Protocol can call the two tools.</p>
+        <p>Connects tools to Claude Code, Codex, Pi, and Antigravity, and mirrors OpenCode 2.x. Any MCP client can call <code>sql</code> and <code>annotate</code>.</p>
       </details>
       <details>
-        <summary>Which systems does it run on?</summary>
-        <p>macOS on Apple Silicon or Intel, and Linux on x86-64. There is no build for Windows.</p>
+        <summary>Which operating systems are supported?</summary>
+        <p><span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg>macOS</span> (Apple Silicon and Intel) and <span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-linux"/></svg>Linux</span> x86-64. No Windows build yet.</p>
       </details>
       <details>
-        <summary>Why does my agent not see the ohya tools?</summary>
-        <p>The tools load when a session starts. Start a new session after the install. If the tools are still missing, run <code>ohya doctor</code> and read what it reports.</p>
+        <summary>Why doesn't my agent see the ohya tools?</summary>
+        <p>MCP tools load at session start. Open a new session after installing, or run <code>ohya doctor</code> to check setup.</p>
       </details>
       <details>
         <summary>How long does the first import take?</summary>
-        <p>It depends on your disk. A history of 40,020 events (137 MiB) took 25 seconds on a quiet disk and 4.2 to 7.4 minutes on a busy one. Run <code>ohya status</code> to see the backlog. Until the import ends, a search can miss the sessions that it did not read yet.</p>
+        <p>Importing 40,020 events (137 MiB) took 25 s on a quiet disk and 4.2–7.4 min on a busy one. Check progress with <code>ohya status</code>.</p>
       </details>
       <details>
-        <summary>Does it cost tokens?</summary>
-        <p>The tool definitions are under 8 KB at the start of a session. A query returns bounded rows, not whole transcripts. In the benchmark above, 36 answers with ohya cost $4.53. The same answers with raw transcript search cost $8.03.</p>
+        <summary>Does it cost extra tokens?</summary>
+        <p>Tool schemas are under 8 KB at session start, and queries return bounded rows. In the benchmark above, 36 answers cost $4.53 with ohya vs. $8.03 with raw transcript search.</p>
+      </details>
+      <details>
+        <summary>How do I control my local history?</summary>
+        <p>Run <code>ohya purge</code> to preview what will be removed. Add <code>--apply</code> to delete it. Uninstalling ohya keeps your database. Secret redaction can miss sensitive content. Review results before sharing them.</p>
       </details>
       <details>
         <summary>Is it free?</summary>
-        <p>The open-source hub is free under the MIT license. Ohya Cloud, the optional managed hub, will cost $5 a month.</p>
+        <p>Local and self-hosted installations are free under the MIT license. We plan to offer <a class="inline-link" href="#cloud">Ohya Cloud</a> for $5 per month.</p>
       </details>
     </section>
+
     <section class="wrap install" id="install" aria-labelledby="h-install">
       <h2 id="h-install">Install ohya <span class="h1-dim">in one command.</span></h2>
-      <p class="topic-lede">Then start a new agent session and ask about your past work.</p>
+      <p class="topic-lede">Start locally or run your own hub across devices.</p>
       <div class="cta" data-tabs>
         <div class="cta-box">
           <div class="cta-top">
             <div class="tabs" role="tablist" aria-label="Ways to install">
               <button type="button" role="tab" id="tab-terminal-2" aria-selected="true" aria-controls="pane-terminal-2">Terminal</button>
               <button type="button" role="tab" id="tab-brew-2" aria-selected="false" aria-controls="pane-brew-2" tabindex="-1">Homebrew</button>
+              <button type="button" role="tab" id="tab-agent-2" aria-selected="false" aria-controls="pane-agent-2" tabindex="-1">Your agent</button>
             </div>
             <button class="btn" type="button" data-copy="curl -fsSL https://github.com/nibzard/ohya/releases/latest/download/install.sh | sh" data-copy-text="Copy command" data-copy-say="the install command">Copy command</button>
           </div>
@@ -532,14 +544,32 @@
             data-copy="curl -fsSL https://github.com/nibzard/ohya/releases/latest/download/install.sh | sh"
             data-copy-text="Copy command" data-copy-say="the install command">
             <code><span class="ps1">$</span>curl -fsSL https://github.com/<wbr>nibzard/<wbr>ohya/<wbr>releases/<wbr>latest/<wbr>download/<wbr>install.sh <span class="nw">| sh</span></code>
+            <p class="pane-note"><span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-linux"/></svg>Linux</span> x86-64, or <span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg>macOS</span> without Homebrew. <a class="inline-link" href="https://github.com/nibzard/ohya/releases/latest">Inspect the release</a></p>
           </div>
           <div class="cta-pane" role="tabpanel" id="pane-brew-2" aria-labelledby="tab-brew-2" tabindex="0" hidden
             data-copy="brew install nibzard/tap/ohya && ohya setup" data-copy-text="Copy command" data-copy-say="the Homebrew command">
             <code><span class="ps1">$</span>brew install nibzard/tap/ohya <span class="nw">&amp;&amp; ohya setup</span></code>
+            <p class="pane-note"><span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg>macOS</span> with Homebrew (Apple Silicon or Intel).</p>
+          </div>
+          <div class="cta-pane" role="tabpanel" id="pane-agent-2" aria-labelledby="tab-agent-2" tabindex="0" hidden
+            data-copy-text="Copy prompt" data-copy-say="the agent prompt">
+            <pre class="prompt-text">Install ohya on this machine, then show me one memory from my past coding sessions.
+
+1. Run this command. It downloads and verifies the release,
+   installs ohya to ~/.local/bin, and runs `ohya setup`:
+   curl -fsSL https://github.com/nibzard/ohya/releases/latest/download/install.sh | sh
+   If `ohya` is not on PATH after that, use ~/.local/bin/ohya.
+2. Run `ohya doctor --json` and tell me what it reports.
+3. Run `ohya sessions --limit 5`. While it lists no session and
+   `ohya status` shows a backlog, wait and try again.
+   Pick one word from a session that it lists.
+4. Run `ohya search "&lt;that word&gt;"`. Show me one result with its event ID.
+5. Remind me to start a new session. The ohya tools load when a session starts.</pre>
+            <p class="pane-note">Paste into your coding agent. It installs ohya, runs checks, and pulls one memory.</p>
           </div>
         </div>
       </div>
-      <p class="install-alt"><a class="ghost" href="https://github.com/nibzard/ohya">View on GitHub<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
+      <p class="install-alt"><a class="ghost" href="https://github.com/nibzard/ohya"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg>View on GitHub</a></p>
     </section>
   </main>
 
@@ -548,26 +578,22 @@
       <div class="foot-grid">
         <div class="foot-brand">
           <img class="logo logo-light" src="assets/brand/logo-light.svg" alt="ohya" width="92" height="30">
-          <img class="logo logo-dark" src="assets/brand/logo-dark.svg" alt="" width="92" height="30">
-          <p>One memory for all your coding agents. Local first. Open source. Pre-release.</p>
+          <img class="logo logo-dark" src="assets/brand/logo-dark.svg" alt="ohya" width="92" height="30">
+          <p>One memory for all your coding agents. Local-first. Open source. Pre-release.</p>
         </div>
         <div>
           <p class="foot-h">Project</p>
+          <a class="ext" href="#cloud">Ohya Cloud waitlist</a>
           <a class="ext" href="https://github.com/nibzard/ohya">GitHub<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ext"/></svg></a>
           <a class="ext" href="https://github.com/nibzard/ohya/releases">Releases<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ext"/></svg></a>
           <a class="ext" href="https://github.com/nibzard/ohya/blob/main/docs/reference.md">Reference<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ext"/></svg></a>
           <a class="ext" href="https://github.com/nibzard/ohya/blob/main/ARCHITECTURE.md">Architecture<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ext"/></svg></a>
         </div>
         <div>
-          <p class="foot-h">Install</p>
-          <code class="foot-cmd">curl -fsSL https://github.com/<wbr>nibzard/<wbr>ohya/<wbr>releases/<wbr>latest/<wbr>download/<wbr>install.sh <span class="nw">| sh</span></code>
-          <code class="foot-cmd">brew install nibzard/tap/ohya <span class="nw">&amp;&amp; ohya setup</span></code>
-        </div>
-        <div>
           <p class="foot-h">License</p>
           <a class="ext" href="https://github.com/nibzard/ohya/blob/main/LICENSE">Code: MIT<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ext"/></svg></a>
           <a class="ext" href="https://github.com/nibzard/ohya/blob/main/BRAND.md">Brand assets<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ext"/></svg></a>
-          <p class="foot-note">Not open source. All rights reserved.</p>
+          <p class="foot-note">Logo and icons: all rights reserved.</p>
         </div>
       </div>
       <p class="foot-end">© 2026 Niko</p>

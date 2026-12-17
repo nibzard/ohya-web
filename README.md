@@ -11,20 +11,22 @@ a number.
 
 ## What the page does
 
-- **One call to action.** The install box at the top has three tabs:
+- **Install ohya.** The install box at the top has three tabs:
   Terminal, Homebrew, and Your agent. One accent button copies the text of
   the selected tab. The section "Install" at the end of the page repeats
-  the box with two tabs, Terminal and Homebrew.
-- **An example answer in the hero.** A chat shows one question and one
-  answer with event IDs. The word "Example." is next to it, because the
-  dates, the IDs, and the text are invented.
+  the same three-tab box.
+- **A recorded handoff.** The hero condenses the Shopfront session.
+  The demo pairs playback with three chapter buttons and text excerpts.
+  Serve the video with byte range support so chapter links can seek.
 - **A prompt for a coding agent.** The tab "Your agent" holds a prompt.
   The agent installs ohya, checks it, and shows one memory from past
   sessions.
 - **A link on each topic.** The link "Read more on GitHub" opens the
   part of the hub README that matches the topic.
-- **The cloud is optional.** The page shows "Not open yet" and no payment.
-  The service has no sign-in, and no payment can complete today.
+- **Illustrated handoff.** Select a device to see an example of a query
+  through a shared hub. This diagram is separate from the recorded demo.
+- **Join the Cloud waitlist.** The Cloud link goes to the visible signup
+  form beside the local and self-hosted options.
 - **No tracking.** The page sets no cookie and loads no script from
   another host. The browser stores one value, the selected theme, under
   the key `ohya-theme`.
@@ -35,29 +37,31 @@ a number.
 | --- | --- |
 | `index.html` | All the text, the structure, and one inline file of icons |
 | `styles.css` | The style tokens, the two themes, the two font stacks, the diagrams, and the rules for narrow screens |
-| `app.js` | The theme switch, the tabs, and the copy buttons |
+| `server.py` | Website and Cloud signup endpoint |
+| `app.js` | The theme switch, the tabs, the copy buttons, and the mobile menu |
 | `assets/brand/` | The logo, the icon, and the social preview, with their license |
+| `assets/icons/antigravity.png` | The Antigravity logo. The other agent logos are inline symbols in `index.html`. |
+| `assets/macos-menu-bar.webp` | The screenshot of the macOS menu bar app, from hub `docs/assets/` |
 
 ## Preview
 
-1. Run `python3 -m http.server 8000 --bind 127.0.0.1` in this directory.
-2. Open `http://127.0.0.1:8000/` in a browser.
+1. Run `python3 server.py` in this directory.
+2. Open `http://127.0.0.1:8173/` in a browser.
 3. To stop the server, press `Ctrl+C`.
 
-You can also open `index.html` directly in a browser.
+Use Python 3.9 or later. A static preview cannot save signups.
 
 ## Publish
 
-1. Complete the list in [Before you publish](#before-you-publish).
-2. Put the directory in the repository that your host serves, or upload
-   it to a static host. GitHub Pages, Cloudflare Pages, and Netlify need
-   no configuration.
-3. Open the page on the domain. Select each of the three tabs of the
-   install box at the top, and copy the command of each one. Do the same
-   for the two tabs of the section "Install".
-
-Every path in `index.html` is relative. The page also works under a
-subpath, for example `example.com/ohya/`.
+1. Complete [Before you publish](#before-you-publish).
+2. Set `WAITLIST_DB` to a private, persistent path outside the website.
+   The default is `~/.local/share/ohya-web/waitlist.sqlite3`.
+3. Serve `server:application` with a WSGI server behind HTTPS.
+   For a separate static host, route `POST /api/waitlist` to this application
+   on the same origin. Apply rate limits at the proxy.
+4. Test signup and check the `waitlist` table. It records each normalized
+   email once with a UTC timestamp. The service does not send emails.
+5. Check all three installation tabs and the copy buttons.
 
 ## Before you publish
 
@@ -73,20 +77,19 @@ subpath, for example `example.com/ohya/`.
       Some social networks ignore a relative image.
 - [ ] Read [Confirm these statements](#confirm-these-statements).
 - [ ] If a release is newer than `v0.11.0`, check the download size in
-      topic 01.
-- [ ] When Ohya Cloud opens, change four places: the badge "Not open yet",
-      the line of the price, the line "Start local today", and the answer
-      "Is it free?" in the FAQ. Then add the step of enrollment.
+      Quick start.
+- [ ] When Ohya Cloud opens, update the deployment comparison and the
+      answer to "Is it free?".
 
 ## Edit the page
 
 - The text is in `index.html`.
 - The install command is in 8 places. Search for `install.sh`. The
-  places are the hero (the code and two copy values), the agent prompt,
-  the section "Install" (the code and two copy values), and the footer.
-- The Homebrew command is in five places: the hero (the code and one
-  copy value), the section "Install" (the code and one copy value), and
-  the footer.
+  places are the hero (the code, two copy values, and the agent prompt)
+  and the section "Install" (the code, two copy values, and the agent
+  prompt).
+- The Homebrew command is in 4 places: the hero (the code and one copy
+  value) and the section "Install" (the code and one copy value).
 - A copy button reads three attributes:
 
   | Attribute | Content |
@@ -98,15 +101,19 @@ subpath, for example `example.com/ohya/`.
   An icon button also needs `aria-label`.
 - The colors and the fonts are the custom properties at the top of
   `styles.css`. The accent color is `--accent` in each theme. Use the
-  accent for the copy button, the event IDs, and the ohya column of the
-  benchmark only. Use `--ink` for other marks.
-- The text uses `--sans`, a stack of system fonts. Code, commands,
-  labels, and terminal examples use `--mono`. The list of selectors for
-  `--mono` is above the rule for `button`. The page loads no web font.
+  accent for the copy button, the event IDs, the ohya column of the
+  benchmark, the multi-device hub, and Ohya Cloud. Use `--ink` for other
+  marks.
+- The page loads Geist and Geist Mono locally from `assets/fonts/`.
+  The variable fonts come from [Geist 1.10.0](https://www.npmjs.com/package/geist/v/1.10.0).
+  Keep the [font license](assets/fonts/LICENSE.txt) with the files.
+- The hero example plays once and has a replay button. The demo, diagrams,
+  and benchmark highlights play on first view. Reduced motion keeps the
+  final content visible and hides the replay button.
 - The rules for narrow screens start at the line `/* Narrow screens */`.
-  The widths are 1080, 860, 720, 640, and 520 px.
-- Each bar of the benchmark table has `style="--v: NN%"`. The largest
-  value of a row is 100%.
+  The widths are 1080, 960, 860, 720, 640, and 520 px.
+- The benchmark table holds numbers only, so it fits a phone screen
+  without a change of layout. The ohya column has the class `col-ohya`.
 - The page works with scripts off. The `noscript` element in `<head>`
   stacks the panes and hides the buttons that need a script. Keep it in
   agreement with the markup when you add a tab box.
@@ -126,8 +133,7 @@ Line numbers are for `ohya` at `d733bfb` and for `ohya-cloud` at
 | The agents, the three stages, the two tools | Hub `README.md:121-130` |
 | The history of OpenCode 2.x | Hub `README.md:81` |
 | `ohya rederive` | Hub `README.md:237-255` |
-| The four questions | Hub `README.md:140-151` |
-| The layout of the search example | Hub `cmd/ohya/recall.go:1082-1114` and `docs/reference.md:996-1000` |
+| The handoff, event IDs and excerpts | [Shopfront recording and build instructions](https://github.com/nibzard/ohya/tree/eb5b3001d8f9ace93cc2bd4a09c600e2900f2de5/demo) |
 | The table and the percentages of the benchmark | Hub `README.md:257-312` |
 | "The hub opens no port" | Hub `docs/reference.md:356-358` |
 | The replacement of secrets in a result | Hub `ARCHITECTURE.md:691-696` |
@@ -142,9 +148,9 @@ Line numbers are for `ohya` at `d733bfb` and for `ohya-cloud` at
 Each item is correct to the best of my reading on 2026-12-17. Each one is
 also a decision of the owner.
 
-1. **Usage report.** The page says "No account, and no usage report leaves
-   your machine." The hub has an HTTP client for the replica, for the
-   cloud, and for the migration only (`internal/replica/client.go`,
+1. **Usage report.** The page says "No account required. No telemetry
+   leaves your machine." The hub has an HTTP client for the replica, for
+   the cloud, and for the migration only (`internal/replica/client.go`,
    `internal/cloudclient/client.go`, `internal/cloudclient/replica.go`,
    `internal/migrate/migrate.go`). The installer downloads from
    `https://github.com/nibzard/ohya/releases` only, so GitHub sees the
@@ -161,10 +167,12 @@ also a decision of the owner.
 5. **Import time.** The measurement in Workload 4 goes through `ohya
    join`, from a device to a hub. A local import can take a different
    time. The install time was not measured for this page.
-6. **Examples.** The event IDs, the times, the excerpts, and the answers
-   in the terminal examples are invented. Each example has the word
-   "Example." near it.
-7. **Not on the page.** The macOS menu bar app (hub `README.md:91-112`).
+6. **Recording.** The video uses an isolated sample project. The upstream
+   recording speeds up agent work and typing. The local MP4 uses the same
+   video stream with metadata at the front. The poster comes from 0:33.
+7. **The macOS menu bar app.** The third tab of the demo shows the
+   screenshot from hub `docs/assets/macos-menu-bar.webp`
+   (hub `README.md:91-112`).
 8. **Name.** "Ohya Cloud" follows hub `docs/reference.md:38`. The name in
    the footer follows `LICENSE` and `BRAND.md` of the hub.
 
@@ -188,7 +196,7 @@ hero, the fonts, and the section "Install".
 - The three tab boxes: a tab selects its pane and sets the text of the
   copy button.
 - One copy button, with a real click: the message of the live region.
-  The 4 copy buttons use the same code.
+  The 3 copy buttons use the same code.
 - Each link to a part of the page has a target. No `id` is used twice.
 
 Not tested again after the redesign: the keyboard, and the page with
