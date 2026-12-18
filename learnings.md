@@ -116,3 +116,17 @@
   copy for dashes or banned words.
 - To test CSS without editing files, add a `style` element with `eval`.
   Toggle its `disabled` property for before and after screenshots.
+
+## Last-mile polish, 2026-12-18
+
+- A worktree session refuses `agent-browser eval "<js>"` as a shell
+  string. Write the script to a file and run
+  `agent-browser eval -b "$(base64 -w0 FILE)"`.
+- `python3 -m http.server` lets Chromium cache `styles.css`. For repeated
+  checks, serve the folder with a handler that sends
+  `Cache-Control: no-store`.
+- `agent-browser open` with only a new `#hash` does not reload the page.
+  Use `agent-browser reload`.
+- `rsvg-convert` is not installed. Chromium renders the brand SVGs at
+  their size with `agent-browser --allow-file-access`. This machine has
+  no Helvetica, so the text falls back to a Liberation or Nimbus face.

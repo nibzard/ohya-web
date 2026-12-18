@@ -112,3 +112,69 @@ Verified findings:
 Open question: Do "Ohya Cloud" and "Ohya.app" stay capitalized as
 product names? [BRAND.md](https://github.com/nibzard/ohya/blob/main/BRAND.md)
 asks for lowercase "ohya" in running text.
+
+## Last-mile polish, 2026-12-18
+
+Applied the last-mile review on the branch `last-mile-polish`, after
+the owner's feedback:
+
+- Use less text. Clarity comes from fewer words.
+- Present current results only. Leave out history, such as the
+  `v0.6.0` follow-up run.
+- Lead with the pain points: an agent that runs out of tokens, a second
+  opinion from a stronger model, and work that continues on a server or
+  in a sandbox.
+
+Changes:
+
+- A strip after the agent logos names the three cases. The hero lede is
+  one sentence: "The next agent picks up where the last one stopped,
+  even in another tool or on another machine."
+- Removed the demo, Quick start, and install ledes, one duplicate FAQ
+  item (import time), the second sentence of the Devices lede, and the
+  history in the benchmark caveat.
+- Fixed the facts from the review: the agent answers in step 3, the
+  meta description no longer offers Ohya Cloud, **Download the .dmg**
+  opens the latest release, and the caveat is valid HTML.
+- Cropped the macOS screenshot to 992 × 942 around the app window and
+  resized the Antigravity icon to 60 px (32 KB to 3 KB).
+- Applied the tested CSS. The "Works with" double rule went away with
+  the new strip between the two sections.
+- When the install box is on screen, the header and hero **Install**
+  links highlight it and focus **Copy command** instead of scrolling.
+
+Measured in Chromium at 1440 × 900 with the default state (details
+closed, first tab selected):
+
+| Text | Before | After |
+| --- | --- | --- |
+| Visible words | 852 | 808 |
+| All words, including closed details and hidden tabs | 1,261 | 1,150 |
+
+The new strip adds 63 words. No page overflow at 320, 390, 768, 1024,
+1440, or 2560 px. Checked both themes.
+
+The social preview now lists five agents. It came from a copy of hub
+`scripts/brand-logo.py` with one changed line, rendered with headless
+Chromium at 1280 × 640, because `rsvg-convert` is not installed here:
+
+```diff
+-        f'<text x="640" y="540" {font} font-size="28" fill="{SOCIAL["subtitle"]}">Claude Code · Codex · Pi  —  local-first · SQLite · MCP</text>'
++        f'<text x="640" y="540" {font} font-size="28" fill="{SOCIAL["subtitle"]}">Claude Code · Codex · Pi · Antigravity · OpenCode</text>'
+```
+
+The other generated SVGs match the hub files byte for byte.
+
+Open questions:
+
+- Apply the line above to the hub script, then regenerate
+  `docs/assets/brand/` with `--png` on a machine with `rsvg-convert`.
+- The preview uses a Helvetica stack. The site uses Geist. A Geist
+  preview needs the font installed where the script runs.
+- The macOS capture shows hub `v0.9.0` and "1 warning".
+- "Ohya Cloud" and "Ohya.app" keep their capitals as product and file
+  names. The alt text now writes "ohya" in lowercase.
+- README **Publish** step 4 says "The service does not send emails."
+  The [Worker](../worker/index.js) sends a confirmation through Resend
+  for each new signup (line 71). The paragraph above step 4 agrees with
+  the Worker.
