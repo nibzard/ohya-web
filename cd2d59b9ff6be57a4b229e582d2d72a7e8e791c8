@@ -1,0 +1,7 @@
+# Todo
+
+- Apply the new subtitle line to hub scripts/brand-logo.py, then run
+  it with --png where rsvg-convert is installed.
+- Replace assets/macos-menu-bar.webp when a capture newer than hub
+  v0.9.0 exists. The current capture shows "1 warning".
+- Decide if the social preview should use Geist, like the site.
