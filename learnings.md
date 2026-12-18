@@ -48,3 +48,71 @@
 
 - Keep the form visible in the comparison. The navigation and footer link
   directly to the Cloud column. See the [checks](notes/design-review.md#devices-and-cloud-2026-12-17).
+
+## Cloudflare deployment, 2026-12-18
+
+- The site runs as the `ohya-web` Worker with static assets. Run
+  `npx wrangler deploy` from the repository root.
+- `worker/index.js` stores waitlist signups in the `ohya-waitlist` D1
+  database. Apply new files in `migrations/` with
+  `npx wrangler d1 migrations apply ohya-waitlist --remote`.
+- `.assetsignore` keeps everything except `index.html`, `app.js`,
+  `styles.css`, and `assets/` out of the public files.
+- Static assets ignore `Range` headers. The Worker serves `.mp4` files
+  itself so that Safari can play and seek the video.
+- Read signups with
+  `npx wrangler d1 execute ohya-waitlist --remote --command "SELECT * FROM waitlist"`.
+- 2026-12-18: `ohya.cloud` is a Cloudflare zone. Porkbun is the registrar.
+  The name servers are `adel.ns.cloudflare.com` and
+  `bill.ns.cloudflare.com`. The Worker serves `ohya.cloud` and
+  redirects `www.ohya.cloud`. Custom domains turn off `workers.dev`.
+- `cf zone activate -z ohya.cloud` reruns the activation check after a
+  name server change. Check the registry with
+  `dig +norec NS ohya.cloud @ns01.trs-dns.com`.
+- A new deploy can take about a minute to replace cached HTML.
+
+## Resend waitlist, 2026-12-18
+
+- Resend sends from `ohya.cloud` in `eu-west-1`. The CLI is
+  `~/.resend/bin/resend`. New shells get it on `PATH` from `.bashrc`.
+- The Worker uses the Resend API key "ohya-web worker" (full access,
+  because contacts need it). It is the secret `RESEND_API_KEY`.
+- New signups join the segment "Ohya Cloud waitlist"
+  (`65927714-70ab-475b-91d4-17cc45206745`). Resend contacts are global.
+  Check membership with `resend contacts segments <email>`.
+- Test with `delivered@resend.dev`. Then delete the contact and the D1 row.
+- Resend calls run in `ctx.waitUntil`. Failures appear in the Worker logs
+  (`npx wrangler tail`), not in the signup response.
+- Cloudflare DNS has `_dmarc.ohya.cloud TXT "v=DMARC1; p=none;"`. Resend
+  signs with DKIM for `ohya.cloud`, so mail passes DMARC alignment.
+- The confirmation email lives in `CONFIRMATION` in `worker/index.js`,
+  as plain text and HTML. It has no em dashes on purpose.
+- Resend keeps the `waitlist/<email>` idempotency key for 24 hours and
+  replays the first email for that address. To test copy changes, use a
+  new label each time, for example `delivered+copy2@resend.dev`.
+- A Resend broadcast must include an unsubscribe link. The confirmation
+  email promises one in the launch email.
+
+## Signature visual, 2026-12-18
+
+- The contact sheet of 16 live canvas sketches lives outside the repo in
+  `~/ohya-design/signature/`. `.assetsignore` does not exclude new
+  folders, so files in the repo can go live on deploy.
+- Tailscale serves it on port 8470 of this machine. Run
+  `tailscale serve status` for the URL.
+  It proxies `python3 -m http.server 8471 --bind 127.0.0.1`.
+- `tailscale serve` needs `sudo` on this machine. Other entries serve
+  folder paths, and any config change then requires root.
+- Open one sketch at full size with `?open=04`. Use `?theme=light` for
+  the light theme.
+
+## Last-mile review, 2026-12-18
+
+- Another process can drive the default `agent-browser` session. Use
+  `agent-browser --session <name>` so that the page does not change
+  under you.
+- Closed `details` content is not in `innerText`. Open each `details`
+  element and wait about 1 s for the open transition. Then scan the
+  copy for dashes or banned words.
+- To test CSS without editing files, add a `style` element with `eval`.
+  Toggle its `disabled` property for before and after screenshots.

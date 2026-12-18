@@ -1,0 +1,9 @@
+# Publish only index.html, app.js, styles.css, and assets/.
+.*
+*.md
+*.py
+*.jsonc
+worker
+migrations
+notes
+node_modules

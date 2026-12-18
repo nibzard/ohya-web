@@ -74,3 +74,41 @@ The recorded Shopfront session remains a separate single-machine example.
 Verified the three device selections, reduced motion, the footer link and
 a temporary local signup. Widths from 320 to 1440 pixels had no page overflow.
 Live signup storage remains unverified.
+
+## Last-mile review, 2026-12-18
+
+Reviewed the local [homepage](../index.html) at 1440 × 900, 1024 × 800,
+768 × 1024, and 390 × 844, in both themes. Checked the benchmark facts
+against the hub [README](https://github.com/nibzard/ohya#measured-recall)
+at `d733bfb`. Tested the CSS fixes below by injecting a style element.
+The repository files did not change.
+
+Verified findings:
+
+- The "Works with" band and the demo section each draw a rule. The two
+  rules touch. `.works-band + .topic { border-top: 0 }` leaves one.
+- The Devices section has a solid divider. The other sections have a
+  dotted one.
+- The footer box is 64 px wider than the content. Its text starts at
+  x = 129. The page column starts at x = 160.
+- `text-wrap: balance` narrows paragraphs. The demo lede uses 302 of
+  447 px. `text-wrap: pretty` keeps the width and prevents one-word last
+  lines, such as "sessions." in the hero.
+- At 390 px, the eyebrow ends its first line with a separator. The
+  closing heading breaks inside "in one command".
+- At 1440 × 900, the install box is fully visible. The hero
+  **Install ohya** link still scrolls 563 px, and the heading leaves
+  the screen.
+- `assets/macos-menu-bar.webp` is 1584 × 990. The `img` declares
+  1312 × 802. The app window fills 46% of the image width, so its text
+  is too small to read.
+- The benchmark caveat puts a `p` before its `summary`, contains an em
+  dash, and says "one test run". The README reports 12 questions with 3
+  repeats each. "The 5 affected questions" refers to a follow-up after
+  the `v0.6.0` recipe changes.
+- The social preview lists three agents and contains an em dash.
+- **Download .dmg** opens a README section, not a file.
+
+Open question: Do "Ohya Cloud" and "Ohya.app" stay capitalized as
+product names? [BRAND.md](https://github.com/nibzard/ohya/blob/main/BRAND.md)
+asks for lowercase "ohya" in running text.

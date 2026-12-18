@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ohya-web",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [
+    { "pattern": "ohya.cloud", "custom_domain": true },
+    { "pattern": "www.ohya.cloud", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "vars": {
+    "WAITLIST_FROM": "ohya <hello@ohya.cloud>",
+    "RESEND_SEGMENT_ID": "65927714-70ab-475b-91d4-17cc45206745"
+  },
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ohya-waitlist",
+      "database_id": "332cf99f-8614-4bb2-be27-5ef553094994"
+    }
+  ]
+}

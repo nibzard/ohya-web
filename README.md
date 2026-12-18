@@ -37,7 +37,10 @@ a number.
 | --- | --- |
 | `index.html` | All the text, the structure, and one inline file of icons |
 | `styles.css` | The style tokens, the two themes, the two font stacks, the diagrams, and the rules for narrow screens |
-| `server.py` | Website and Cloud signup endpoint |
+| `server.py` | Website and Cloud signup endpoint for local previews |
+| `worker/index.js` | Cloudflare Worker: Cloud signup endpoint and video byte ranges |
+| `wrangler.jsonc`, `.assetsignore` | Cloudflare Worker settings and the list of private files |
+| `migrations/` | The D1 schema of the `waitlist` table |
 | `app.js` | The theme switch, the tabs, the copy buttons, and the mobile menu |
 | `assets/brand/` | The logo, the icon, and the social preview, with their license |
 | `assets/icons/antigravity.png` | The Antigravity logo. The other agent logos are inline symbols in `index.html`. |
@@ -53,14 +56,26 @@ Use Python 3.9 or later. A static preview cannot save signups.
 
 ## Publish
 
+The site runs at https://ohya.cloud as the `ohya-web` Worker on
+Cloudflare. `www.ohya.cloud` redirects to it. Signups go to the
+`ohya-waitlist` D1 database. Porkbun registers the domain, and its
+name servers point to Cloudflare.
+
+For each new signup, the Worker also adds a contact to the Resend
+segment **Ohya Cloud waitlist** and sends one confirmation email from
+`hello@ohya.cloud`. A repeat signup sends nothing. The Resend API key is
+the Worker secret `RESEND_API_KEY`. `wrangler.jsonc` sets the sender and
+the segment ID. To announce the launch, send a Resend broadcast to that
+segment. `server.py` saves signups but does not call Resend.
+
 1. Complete [Before you publish](#before-you-publish).
-2. Set `WAITLIST_DB` to a private, persistent path outside the website.
-   The default is `~/.local/share/ohya-web/waitlist.sqlite3`.
-3. Serve `server:application` with a WSGI server behind HTTPS.
-   For a separate static host, route `POST /api/waitlist` to this application
-   on the same origin. Apply rate limits at the proxy.
-4. Test signup and check the `waitlist` table. It records each normalized
-   email once with a UTC timestamp. The service does not send emails.
+2. Run `npx wrangler deploy` in this directory.
+3. If you add a file to `migrations/`, run
+   `npx wrangler d1 migrations apply ohya-waitlist --remote`.
+4. Test signup, then read the table with
+   `npx wrangler d1 execute ohya-waitlist --remote --command "SELECT * FROM waitlist"`.
+   The table records each normalized email once with a UTC timestamp.
+   The service does not send emails.
 5. Check all three installation tabs and the copy buttons.
 
 ## Before you publish
