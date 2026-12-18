@@ -1,0 +1,27 @@
+# Design: Lead with the cases where ohya helps
+
+## Problem
+The owner asked for less text, current results only, and copy that
+names three reasons to install: an agent runs out of tokens, a
+stronger model reviews the work, and the work continues on a server
+or in a sandbox.
+
+## Approach
+- Three short cases follow the agent logos. They name agents, not
+  models. Model names change often, and "GPT-6 Astra" was not
+  verified.
+- Ledes that repeat their heading are gone. The benchmark lede stays,
+  because 788 KB and 207 KB explain the 74% in the heading.
+- When the install box is on screen, the Install links highlight it.
+  A scroll would move the headline away for no gain.
+
+## Key Trade-offs
+- The waitlist success message did not change. It is true for new
+  and repeat signups.
+- The benchmark's cross-device result (23.4 s for ohya) stays in the
+  hub README, to keep the page short.
+- Chromium rendered the social preview because rsvg-convert is not
+  installed. Its text uses a Helvetica fallback, not Geist.
+
+## References
+- notes/design-review.md, "Last-mile polish, 2026-12-18"
