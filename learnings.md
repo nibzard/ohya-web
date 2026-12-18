@@ -130,3 +130,9 @@
 - `rsvg-convert` is not installed. Chromium renders the brand SVGs at
   their size with `agent-browser --allow-file-access`. This machine has
   no Helvetica, so the text falls back to a Liberation or Nimbus face.
+- A worktree session cannot run git in the main checkout. The guard
+  refuses `git -C ~/ohya-web` and scripts it cannot check. To merge,
+  leave the worktree with **ExitWorktree** and `keep`.
+- Other sessions leave notes in the main checkout's `learnings.md`
+  without a commit. Run `git status` there before a merge, and keep
+  those lines.
