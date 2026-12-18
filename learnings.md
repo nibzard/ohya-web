@@ -116,6 +116,29 @@
   copy for dashes or banned words.
 - To test CSS without editing files, add a `style` element with `eval`.
   Toggle its `disabled` property for before and after screenshots.
+- 2026-12-18: The motion system is merged into `main` (commit
+  `8059d9a`). `server.py` serves only allowlisted files, and the
+  comment in `.assetsignore` lists the published files. Add each new
+  top-level script, such as `motion.js`, to both.
+- Preview a branch with `server.application` on port 8174. Tailscale
+  port 8470 proxies it. The contact sheet is no longer served.
+- The motion branch and the last-mile polish both added a band after
+  the agent logos. The merge kept the polish copy ("When ohya helps")
+  and put Beam under the three cases with no heading or lede, because
+  the owner asked for fewer words. Before you add a section, check
+  `notes/design-review.md` for the owner's copy rules.
+- A figure that exists only for a canvas must hide when `html.motion`
+  is absent. Otherwise the page without a script shows an empty box.
+- The user wants to keep the interactive network map in `#devices`
+  ("Illustrated handoff"). It shows the idea in concrete terms. Braid is
+  more attractive but abstract, and two adjacent figures said the same
+  thing. The fix merges them: the Braid sketch draws the map routes.
+  Each device sends a bundle of fibers, and the bundles twist into one
+  rope at the hub. The sketch reads `aria-pressed` and `data-source`
+  from the map buttons. The no-JS page keeps the SVG routes.
+- Give each figure one job on the page. Recall shows an answer from
+  memory. Beam shows the handoff story. Core plane shows the write and
+  read cycle. The map shows the topology. Foam and the gate decorate.
 
 ## Last-mile polish, 2026-12-18
 
@@ -136,3 +159,9 @@
 - Other sessions leave notes in the main checkout's `learnings.md`
   without a commit. Run `git status` there before a merge, and keep
   those lines.
+- Beam on a phone had about 200 px of empty space between the cards. A
+  fixed aspect ratio pinned the cards to the edges, and particles cross
+  the gap for only about 2.5 s of the 11 s loop. Now the sketch stacks the
+  cards only when they do not fit side by side, sets its own height, and
+  draws the ohya hub in the gap. Do not size a canvas by aspect ratio
+  when its content has a fixed height.
