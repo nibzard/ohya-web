@@ -1,0 +1,6 @@
+Rebased the motion-system worktree onto main after the last-mile polish.
+Three conflicts in index.html: the meta tags and the Devices heading
+took main's copy plus the motion hooks. The Handoff band was dropped in
+favor of main's use-case strip, with Beam placed under the three cases.
+Checked at 320, 390, 620, 768, 800, 1024, and 1440 px, both themes,
+reduced motion, and no script. No overflow, no console errors.
