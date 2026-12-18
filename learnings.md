@@ -57,7 +57,7 @@
   database. Apply new files in `migrations/` with
   `npx wrangler d1 migrations apply ohya-waitlist --remote`.
 - `.assetsignore` keeps everything except `index.html`, `app.js`,
-  `styles.css`, and `assets/` out of the public files.
+  `motion.js`, `styles.css`, and `assets/` out of the public files.
 - Static assets ignore `Range` headers. The Worker serves `.mp4` files
   itself so that Safari can play and seek the video.
 - Read signups with
@@ -116,8 +116,7 @@
   copy for dashes or banned words.
 - To test CSS without editing files, add a `style` element with `eval`.
   Toggle its `disabled` property for before and after screenshots.
-- 2026-12-18: The motion system is merged into `main` (commit
-  `8059d9a`). `server.py` serves only allowlisted files, and the
+- 2026-12-18: The motion system is merged into `main`. `server.py` serves only allowlisted files, and the
   comment in `.assetsignore` lists the published files. Add each new
   top-level script, such as `motion.js`, to both.
 - Preview a branch with `server.application` on port 8174. Tailscale
@@ -165,3 +164,17 @@
   cards only when they do not fit side by side, sets its own height, and
   draws the ohya hub in the gap. Do not size a canvas by aspect ratio
   when its content has a fixed height.
+- The phone menu was the word "Menu" next to the logo, and the open list
+  blended into the hero. Now the button is a 36 px square at the far
+  right, like the theme button. It stays second in the DOM, so the open
+  links follow it in tab order, and CSS `order` moves it. The open menu
+  is a sheet with numbered rows and a scrim. The script toggles
+  `.menu-open` on the header and `.menu-lock` on the root. Escape closes
+  it from anywhere. The desktop nav has `gap: 14px`, so reset the gap in
+  the sheet. The preview server on port 8174 now runs from `main`.
+- Below 960 px, the theme switch is a Light and Dark pair at the bottom
+  of the menu sheet, and the header theme button hides. The links and
+  the switch share the wrapper `#site-menu`, which uses
+  `display: contents` on wide screens. Put its base rules before the
+  narrow-screen media query, or they override the phone rules. A click
+  inside the sheet closes the menu only when it hits a link.

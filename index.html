@@ -28,6 +28,7 @@
       .cta-top,
       .tabs-panel > .tabs,
       button[data-copy],
+      .menu-toggle,
       .network-map figcaption span,
       .chapters,
       .theme-btn {
@@ -120,15 +121,24 @@
         <img class="logo logo-light" src="assets/brand/logo-light.svg" alt="ohya" width="92" height="30">
         <img class="logo logo-dark" src="assets/brand/logo-dark.svg" alt="ohya" width="92" height="30">
       </a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sections">Menu</button>
-      <nav class="site-nav" id="sections" aria-label="Sections">
-        <a href="#ask">Demo</a>
-        <a href="#quick-start">Quick start</a>
-        <a href="#devices">Devices</a>
-        <a href="#cloud">Cloud</a>
-        <a href="#measured">Benchmarks</a>
-        <a href="#faq">FAQ</a>
-      </nav>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu"><span class="menu-bars" aria-hidden="true"></span><span class="sr">Menu</span></button>
+      <div class="site-menu" id="site-menu">
+        <nav class="site-nav" id="sections" aria-label="Sections">
+          <a href="#ask">Demo</a>
+          <a href="#quick-start">Quick start</a>
+          <a href="#devices">Devices</a>
+          <a href="#cloud">Cloud</a>
+          <a href="#measured">Benchmarks</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <div class="menu-theme" role="group" aria-labelledby="menu-theme-k">
+          <span class="menu-theme-k" id="menu-theme-k">Theme</span>
+          <div class="seg">
+            <button type="button" data-set-theme="light" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sun"/></svg>Light</button>
+            <button type="button" data-set-theme="dark" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-moon"/></svg>Dark</button>
+          </div>
+        </div>
+      </div>
       <div class="head-tools">
         <a class="head-gh" href="https://github.com/nibzard/ohya" aria-label="GitHub repository"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a>
         <a class="head-cta" href="#setup">Install</a>

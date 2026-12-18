@@ -5,6 +5,8 @@
   var live = document.querySelector(".sr-live");
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   var themeButton = document.querySelector(".theme-btn");
+  // On narrow screens the theme switch lives in the menu.
+  var themeChoices = Array.from(document.querySelectorAll("[data-set-theme]"));
   var media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   var theme = root.getAttribute("data-theme") === "dark" ? "dark" : "light";
 
@@ -34,10 +36,18 @@
     }
     syncThemeColor();
     themeButton.setAttribute("aria-label", theme === "dark" ? "Switch to the light theme" : "Switch to the dark theme");
+    themeChoices.forEach(function (choice) {
+      choice.setAttribute("aria-pressed", String(choice.dataset.setTheme === theme));
+    });
   }
 
   themeButton.addEventListener("click", function () {
     applyTheme(theme === "dark" ? "light" : "dark", true);
+  });
+  themeChoices.forEach(function (choice) {
+    choice.addEventListener("click", function () {
+      applyTheme(choice.dataset.setTheme, true);
+    });
   });
 
   function onMediaChange(event) {
@@ -288,15 +298,23 @@
 
   var menu = document.querySelector(".menu-toggle");
   var header = document.querySelector(".site-head");
+  var sheet = document.getElementById("site-menu");
+
+  function setMenu(open) {
+    menu.setAttribute("aria-expanded", String(open));
+    header.classList.toggle("menu-open", open);
+    document.documentElement.classList.toggle("menu-lock", open);
+  }
 
   function closeMenu() {
-    menu.setAttribute("aria-expanded", "false");
+    setMenu(false);
   }
 
   document.addEventListener("click", function (event) {
     if (menu.contains(event.target)) {
-      menu.setAttribute("aria-expanded", String(menu.getAttribute("aria-expanded") !== "true"));
-    } else {
+      setMenu(menu.getAttribute("aria-expanded") !== "true");
+    } else if (!sheet.contains(event.target) || event.target.closest("a")) {
+      // Keep the menu open while the reader switches the theme in it.
       closeMenu();
     }
   });
@@ -305,7 +323,7 @@
     if (!header.contains(event.relatedTarget)) closeMenu();
   });
 
-  header.addEventListener("keydown", function (event) {
+  document.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
       closeMenu();
       menu.focus();
