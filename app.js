@@ -205,6 +205,21 @@
     initTabs(tabBoxes[i]);
   }
 
+  // When the install box is already on screen, point to it instead of scrolling the headline away.
+  var setup = document.getElementById("setup");
+  document.querySelectorAll('a[href="#setup"]').forEach(function (link) {
+    link.addEventListener("click", function (event) {
+      var rect = setup.getBoundingClientRect();
+      if (rect.top < 64 || rect.bottom > window.innerHeight) return;
+      event.preventDefault();
+      var box = setup.querySelector(".cta-box");
+      box.classList.remove("flash");
+      void box.offsetWidth;
+      box.classList.add("flash");
+      setup.querySelector(".cta-top .btn").focus({ preventScroll: true });
+    });
+  });
+
   var recording = document.getElementById("handoff");
   var chapters = Array.from(document.querySelectorAll(".chapters button"));
   chapters.forEach(function (chapter) {

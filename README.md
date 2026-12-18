@@ -15,6 +15,9 @@ a number.
   Terminal, Homebrew, and Your agent. One accent button copies the text of
   the selected tab. The section "Install" at the end of the page repeats
   the same three-tab box.
+- **When ohya helps.** Three short cases follow the agent logos: an agent
+  that runs out of tokens, a second opinion from a stronger model, and a
+  server or sandbox that continues the work.
 - **A recorded handoff.** The hero condenses the Shopfront session.
   The demo pairs playback with three chapter buttons and text excerpts.
   Serve the video with byte range support so chapter links can seek.
@@ -43,8 +46,8 @@ a number.
 | `migrations/` | The D1 schema of the `waitlist` table |
 | `app.js` | The theme switch, the tabs, the copy buttons, and the mobile menu |
 | `assets/brand/` | The logo, the icon, and the social preview, with their license |
-| `assets/icons/antigravity.png` | The Antigravity logo. The other agent logos are inline symbols in `index.html`. |
-| `assets/macos-menu-bar.webp` | The screenshot of the macOS menu bar app, from hub `docs/assets/` |
+| `assets/icons/antigravity.png` | The Antigravity logo, 60 px for a 20 px icon. The other agent logos are inline symbols in `index.html`. |
+| `assets/macos-menu-bar.webp` | The screenshot of the macOS menu bar app, cropped to the app window from hub `docs/assets/macos-menu-bar.webp` |
 
 ## Preview
 
@@ -117,8 +120,8 @@ segment. `server.py` saves signups but does not call Resend.
 - The colors and the fonts are the custom properties at the top of
   `styles.css`. The accent color is `--accent` in each theme. Use the
   accent for the copy button, the event IDs, the ohya column of the
-  benchmark, the multi-device hub, and Ohya Cloud. Use `--ink` for other
-  marks.
+  benchmark and the number in its heading, the multi-device hub, and Ohya
+  Cloud. Use `--ink` for other marks.
 - The page loads Geist and Geist Mono locally from `assets/fonts/`.
   The variable fonts come from [Geist 1.10.0](https://www.npmjs.com/package/geist/v/1.10.0).
   Keep the [font license](assets/fonts/LICENSE.txt) with the files.
@@ -142,10 +145,12 @@ Line numbers are for `ohya` at `d733bfb` and for `ohya-cloud` at
 | --- | --- |
 | The two install commands, the systems, and "verifies the release" | Hub `README.md:36-63` |
 | Download of 27 to 30 MB | Assets of the release `v0.11.0`: 27.3 MB (linux amd64), 27.4 MB (darwin arm64), 29.7 MB (darwin amd64) |
-| "Reads the sessions that are already on your disk" | Hub `README.md:36-63` |
+| "Reads the sessions already on disk" | Hub `README.md:36-63` |
 | Import in 25 seconds, or 4.2 to 7.4 minutes, for 40,020 events | Hub `docs/performance.md:426-460`, Workload 4 |
 | The first question | Hub `README.md:68-72` |
 | The agents, the three stages, the two tools | Hub `README.md:121-130` |
+| "Codex reads that session and takes over" | Hub `internal/mcpserver/server.go:22`: agents run a handoff check at the start of work |
+| A server or sandbox continues with the full history | Hub `README.md:191-198` (`repo` matches across devices) and `README.md:202-231` (`install.sh --join-code-env` pairs without a prompt) |
 | The history of OpenCode 2.x | Hub `README.md:81` |
 | `ohya rederive` | Hub `README.md:237-255` |
 | The handoff, event IDs and excerpts | [Shopfront recording and build instructions](https://github.com/nibzard/ohya/tree/eb5b3001d8f9ace93cc2bd4a09c600e2900f2de5/demo) |
@@ -163,9 +168,9 @@ Line numbers are for `ohya` at `d733bfb` and for `ohya-cloud` at
 Each item is correct to the best of my reading on 2026-12-17. Each one is
 also a decision of the owner.
 
-1. **Usage report.** The page says "No account required. No telemetry
-   leaves your machine." The hub has an HTTP client for the replica, for
-   the cloud, and for the migration only (`internal/replica/client.go`,
+1. **Usage report.** The page says "no account or telemetry". The hub
+   has an HTTP client for the replica, for the cloud, and for the
+   migration only (`internal/replica/client.go`,
    `internal/cloudclient/client.go`, `internal/cloudclient/replica.go`,
    `internal/migrate/migrate.go`). The installer downloads from
    `https://github.com/nibzard/ohya/releases` only, so GitHub sees the
@@ -187,7 +192,8 @@ also a decision of the owner.
    video stream with metadata at the front. The poster comes from 0:33.
 7. **The macOS menu bar app.** The third tab of the demo shows the
    screenshot from hub `docs/assets/macos-menu-bar.webp`
-   (hub `README.md:91-112`).
+   (hub `README.md:91-112`), cropped to the app window. The capture shows
+   hub `v0.9.0` and "1 warning". Replace it when a newer capture exists.
 8. **Name.** "Ohya Cloud" follows hub `docs/reference.md:38`. The name in
    the footer follows `LICENSE` and `BRAND.md` of the hub.
 
@@ -200,6 +206,12 @@ The owner of the copyright permits the use of the files on this site.
 Another person needs written permission to copy, modify, distribute, or
 use them. Keep the `LICENSE` file in the directory. The rules for the
 logo and the icons are in `BRAND.md` of the hub repository.
+
+`social-preview.png` lists all five agents and has no dash. It comes from
+a copy of hub `scripts/brand-logo.py` with a new subtitle line, rendered
+in Chromium because `rsvg-convert` was not installed. Apply the same line
+to the hub script so that the hub and the site match. See the
+[design review](notes/design-review.md#last-mile-polish-2026-12-18).
 
 ## Verification of 2026-12-17
 

@@ -4,20 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ohya — One memory for all your coding agents</title>
-  <meta name="description" content="ohya indexes local Claude Code, Codex, Pi, Antigravity, and OpenCode sessions into SQLite. Free and open source. Run locally, self-host a hub across devices, or use Ohya Cloud.">
+  <meta name="description" content="ohya indexes your Claude Code, Codex, Pi, Antigravity, and OpenCode sessions, so the next agent can pick up where the last one stopped. Free and open source.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ohya">
   <meta property="og:title" content="ohya — One memory for all your coding agents">
-  <meta property="og:description" content="One command installs it. Search past coding sessions across agents and devices from SQLite.">
+  <meta property="og:description" content="The next coding agent picks up where the last one stopped, even in another tool or on another machine.">
   <link rel="canonical" href="https://ohya.cloud/">
   <meta property="og:url" content="https://ohya.cloud/">
-  <meta property="og:image" content="https://ohya.cloud/assets/brand/social-preview.png">
+  <meta property="og:image" content="https://ohya.cloud/assets/brand/social-preview.png?v=2">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="ohya. One memory for all your coding agents. Claude Code, Codex, Pi. Local first, SQLite, MCP.">
+  <meta property="og:image:alt" content="ohya. One memory for all your coding agents. Claude Code, Codex, Pi, Antigravity, OpenCode.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/brand/icon-small.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/brand/icon-512.png">
@@ -146,7 +146,7 @@
         <div class="hero-text">
           <p class="eyebrow"><span>Pre-release</span><span class="sep" aria-hidden="true">·</span><span>Free and open source</span><span class="sep" aria-hidden="true">·</span><span><span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg>macOS</span> &amp; <span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-linux"/></svg>Linux</span></span></p>
           <h1 id="hero-title">One memory <span class="h1-dim">for all your coding agents.</span></h1>
-          <p class="lede">Start in Claude Code on your laptop. Continue in Codex on a paired machine. Find past fixes and decisions across sessions.</p>
+          <p class="lede">The next agent picks up where the last one stopped, even in another tool or on another machine.</p>
           <p class="hero-actions"><a class="btn" href="#setup">Install ohya</a><a href="#ask">See the demo →</a></p>
         </div>
 
@@ -187,7 +187,7 @@
               data-copy="curl -fsSL https://github.com/nibzard/ohya/releases/latest/download/install.sh | sh"
               data-copy-text="Copy command" data-copy-say="the install command">
               <code><span class="ps1">$</span>curl -fsSL https://github.com/<wbr>nibzard/<wbr>ohya/<wbr>releases/<wbr>latest/<wbr>download/<wbr>install.sh <span class="nw">| sh</span></code>
-              <p class="pane-note"><span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-linux"/></svg>Linux</span> x86-64, or <span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg>macOS</span> without Homebrew. <a class="inline-link" href="https://github.com/nibzard/ohya/releases/latest">Inspect the release</a></p>
+              <p class="pane-note"><span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-linux"/></svg>Linux</span> x86-64, or <span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg>macOS</span> without Homebrew. <a class="inline-link" href="https://github.com/nibzard/ohya/releases/latest">Inspect the release<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
             </div>
             <div class="cta-pane" role="tabpanel" id="pane-brew" aria-labelledby="tab-brew" tabindex="0" hidden
               data-copy="brew install nibzard/tap/ohya && ohya setup" data-copy-text="Copy command" data-copy-say="the Homebrew command">
@@ -211,7 +211,7 @@
               <p class="pane-note">Paste into your coding agent. It installs ohya, runs checks, and pulls one memory.</p>
             </div>
           </div>
-          <p class="cta-note">Local by default. The installer indexes your sessions and connects detected agents. No account needed.</p>
+          <p class="cta-note">ohya runs locally by default and needs no account.</p>
         </div>
       </section>
     </div>
@@ -230,14 +230,31 @@
       </section>
     </div>
 
+    <section class="wrap uses" aria-labelledby="h-uses">
+      <h2 id="h-uses" class="sr">When ohya helps</h2>
+      <ul class="uses-list">
+        <li>
+          <h3>Out of tokens</h3>
+          <p>Claude Code hit its limit mid-task. Codex reads that session and takes over.</p>
+        </li>
+        <li>
+          <h3>Second opinion</h3>
+          <p>Ask a stronger model in another agent to review the work. It reads the full session, so you skip the recap.</p>
+        </li>
+        <li>
+          <h3>Server or sandbox</h3>
+          <p>Pair the machine with your hub and clone the repository. The agent there continues with the full history.</p>
+        </li>
+      </ul>
+    </section>
+
     <section class="wrap topic" id="ask" aria-labelledby="h-ask">
       <div class="topic-text">
         <h2 id="h-ask">Claude Code fixed it. Codex remembered why.</h2>
-        <p class="topic-lede">A developer flags a failing promotion test in Claude Code. Later, they open Codex to build a happy hour offer.</p>
         <div class="chapters" role="group" aria-label="Play from a moment in the recording">
           <button type="button" data-start="6" aria-controls="handoff">
             <span>0:06</span><strong>Find the bug in Claude Code</strong>
-            <small>At midnight UTC, it’s still the previous day in Los Angeles. Expired offers stayed active.</small>
+            <small>At midnight UTC, it’s still the previous day in Los Angeles. Expired promotions stayed active.</small>
           </button>
           <button type="button" data-start="21" aria-controls="handoff">
             <span>0:21</span><strong>Ask Codex in a fresh session</strong>
@@ -248,18 +265,18 @@
             <small>Codex cites events 5 and 62 from Claude Code and checks the rule against the current code.</small>
           </button>
         </div>
-        <p class="more"><a class="ext" href="https://github.com/nibzard/ohya/tree/eb5b3001d8f9ace93cc2bd4a09c600e2900f2de5/demo">Inspect the sample project on GitHub ↗</a></p>
+        <p class="more"><a class="ext" href="https://github.com/nibzard/ohya/tree/eb5b3001d8f9ace93cc2bd4a09c600e2900f2de5/demo">Inspect the sample project on GitHub<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
       </div>
       <div class="topic-fig">
         <div class="tabs-panel" data-tabs>
           <div class="tabs" role="tablist" aria-label="Explore the demo">
             <button type="button" role="tab" id="qtab-video" aria-selected="true" aria-controls="qpane-video">Recording</button>
             <button type="button" role="tab" id="qtab-text" aria-selected="false" aria-controls="qpane-text" tabindex="-1">Excerpts</button>
-            <button type="button" role="tab" id="qtab-macos" aria-selected="false" aria-controls="qpane-macos" tabindex="-1">macOS</button>
+            <button type="button" role="tab" id="qtab-macos" aria-selected="false" aria-controls="qpane-macos" tabindex="-1">Mac app</button>
           </div>
           <div class="tabs-body" role="tabpanel" id="qpane-video" aria-labelledby="qtab-video" tabindex="0">
             <video id="handoff" aria-label="Claude Code to Codex handoff in Shopfront" aria-describedby="recording-note" controls playsinline preload="none" width="1228" height="868" poster="assets/shopfront.webp" src="assets/shopfront.mp4?v=eb5b300"></video>
-            <p class="pane-note" id="recording-note">40 seconds · No audio · Recorded with a sample project. Agent work runs at 6× speed and typing at 3×.</p>
+            <p class="pane-note" id="recording-note">A 40-second recording of Shopfront, a sample shop, with no audio. Agent work runs at 6× speed and typing at 3×.</p>
           </div>
           <div class="tabs-body" role="tabpanel" id="qpane-text" aria-labelledby="qtab-text" tabindex="0" hidden>
             <div class="term excerpts">
@@ -272,9 +289,9 @@
           </div>
           <div class="tabs-body" role="tabpanel" id="qpane-macos" aria-labelledby="qtab-macos" tabindex="0" hidden>
             <div class="app-shot">
-              <img src="assets/macos-menu-bar.webp" alt="Ohya macOS menu bar app showing live watching status for Claude Code, Codex, Pi, Antigravity, and OpenCode, storage size, and hub health." width="1312" height="802" loading="lazy">
+              <img src="assets/macos-menu-bar.webp" alt="The ohya menu bar app on macOS, showing live watching status for Claude Code, Codex, Pi, Antigravity, and OpenCode, the storage size, and the hub health." width="992" height="942" loading="lazy">
             </div>
-            <p class="pane-note">Optional <code>Ohya.app</code> (<span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg>macOS</span> 15+). Watch capture, search memory, and pair devices. <a class="inline-link" href="https://github.com/nibzard/ohya#macos-menu-bar-app">Download .dmg</a></p>
+            <p class="pane-note">Optional <code>Ohya.app</code> (<span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg>macOS</span> 15+). Watch capture, search memory, and pair devices. <a class="inline-link" href="https://github.com/nibzard/ohya/releases/latest">Download the .dmg<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
           </div>
         </div>
       </div>
@@ -283,8 +300,6 @@
     <section class="wrap topic" id="quick-start" aria-labelledby="h-quick-start">
       <div class="topic-text">
         <h2 id="h-quick-start">First answer in three steps</h2>
-        <p class="topic-lede">One command, a short wait, one question.</p>
-        <p>Start a new session to load the tools, or query right away with <code>ohya search</code>.</p>
         <p class="more"><a class="ext" href="https://github.com/nibzard/ohya#quick-start">Read more on GitHub<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
       </div>
       <div class="topic-fig">
@@ -305,7 +320,7 @@
               <div class="step-head"><h3>Read</h3><span class="step-time">from 25 s</span></div>
               <dl class="who">
                 <div><dt>You</dt><dd>Nothing.</dd></div>
-                <div><dt>ohya</dt><dd>Indexes existing sessions on disk and tails new ones.</dd></div>
+                <div><dt>ohya</dt><dd>Reads the sessions already on disk and tails new ones.</dd></div>
               </dl>
               <p class="step-note">Measured: 25 s for 40,020 events on a quiet disk (4.2–7.4 min busy).</p>
             </div>
@@ -319,7 +334,7 @@
               </dl>
               <p class="ask"><span class="ask-text">Use ohya to find the last work on this repository. What changed, what remains unfinished, and which events support your answer?</span><button class="ibtn" type="button" data-copy="Use ohya to find the last work on this repository. What changed, what remains unfinished, and which events support your answer?" data-copy-say="the question" aria-label="Copy the question"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg></button></p>
               <dl class="who">
-                <div><dt>ohya</dt><dd>Queries SQLite and answers with event IDs.</dd></div>
+                <div><dt>Agent</dt><dd>Queries ohya and answers with event IDs.</dd></div>
               </dl>
             </div>
           </li>
@@ -339,7 +354,7 @@
             <p class="stage-k">1 · Capture</p>
           </div>
           <h3>Reads what agents write</h3>
-          <p>Tails Claude Code, Codex, Pi, and Antigravity files, and mirrors OpenCode 2.x. Read-only: never edits your logs.</p>
+          <p>Tails each transcript as it grows and never edits it.</p>
         </li>
         <li class="stage-arrow" aria-hidden="true">
           <svg class="i arrow-h" viewBox="0 0 24 24"><use href="#i-arrow-r"/></svg>
@@ -350,8 +365,8 @@
             <span class="stage-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-db"/></svg></span>
             <p class="stage-k">2 · Store</p>
           </div>
-          <h3>Stores original logs</h3>
-          <p>One database (<code>hub.db</code>) holds raw originals, derived sessions and events, and an FTS5 search index.</p>
+          <h3>Keeps everything in SQLite</h3>
+          <p>One file, <code>hub.db</code>, holds the original transcripts, the parsed events, and a full-text index.</p>
         </li>
         <li class="stage-arrow" aria-hidden="true">
           <svg class="i arrow-h" viewBox="0 0 24 24"><use href="#i-arrow-r"/></svg>
@@ -363,15 +378,15 @@
             <p class="stage-k">3 · Recall</p>
           </div>
           <h3>Answers with sources</h3>
-          <p>Two MCP tools: <code>sql</code> to query and <code>annotate</code> to tag. Agents inspect records and cite event IDs.</p>
+          <p>Agents call <code>sql</code> to query and <code>annotate</code> to tag, then cite the event IDs.</p>
         </li>
       </ol>
 
     </section>
 
     <section class="wrap network" id="devices" aria-labelledby="h-devices">
-      <h2 id="h-devices">One memory. Every machine.</h2>
-      <p class="topic-lede">Pair your devices with one hub. A decision you make on your laptop is available to an agent on a remote server.</p>
+      <h2 id="h-devices">One memory across all your devices</h2>
+      <p class="topic-lede">Pair your laptop, servers, and sandboxes with one hub.</p>
       <figure class="network-map">
         <figcaption>Illustrated handoff <span>Select a device to see what its agent recalls</span></figcaption>
         <div class="endpoints" role="group" aria-label="Choose the device that recalls a session">
@@ -433,19 +448,19 @@
         <article id="machine">
           <h3>Local</h3>
           <b>Free</b>
-          <p>Use several agents on one machine. Your sessions stay on disk. No account or telemetry.</p>
+          <p>Your agents share memory on one machine, with no account or telemetry.</p>
           <a class="inline-link" href="#setup">Install ohya →</a>
         </article>
         <article id="hub">
           <h3>Self-hosted hub</h3>
           <b>Free</b>
           <p>Run <code>ohya setup --hub</code> on one machine. Pair your other devices with a one-time code and sync over an encrypted relay.</p>
-          <a class="inline-link" href="https://github.com/nibzard/ohya#share-memory-across-machines">Setup guide on GitHub ↗</a>
+          <a class="inline-link" href="https://github.com/nibzard/ohya#share-memory-across-machines">Setup guide on GitHub<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ext"/></svg></a>
         </article>
         <article id="cloud">
           <h3>Ohya Cloud</h3>
           <b>$5/month · Planned</b>
-          <p>Keep devices in sync while your laptop is offline. Ohya Cloud will store and index sessions on its servers. Planned features include encrypted backups and data export.</p>
+          <p>A hosted hub with encrypted backups and data export. Your devices stay in sync while your laptop is closed.</p>
           <form id="waitlist" action="api/waitlist" method="post">
             <label for="waitlist-email">Get an email when Ohya Cloud is available.</label>
             <div class="signup">
@@ -460,12 +475,12 @@
 
     <section class="wrap measured" id="measured" aria-labelledby="h-measured">
       <p class="kicker">Benchmarks</p>
-      <h2 id="h-measured">74% less context read</h2>
-      <p class="topic-lede">Compared with searching raw transcripts, ohya cut the output the model read from 788 KB to 207 KB. The model answered all 12 questions correctly in each of three runs.</p>
-      <a class="inline-link" href="https://github.com/nibzard/ohya#how-ohya-compares">View the benchmark on GitHub ↗</a>
+      <h2 id="h-measured">The model read 74% less</h2>
+      <p class="topic-lede">With raw transcript search, the model read 788 KB of tool output. With ohya, it read 207 KB and got all 36 answers right.</p>
+      <a class="inline-link" href="https://github.com/nibzard/ohya#how-ohya-compares">View the benchmark on GitHub<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ext"/></svg></a>
       <ul class="stats">
         <li><b>36/36</b><span>correct, 0 timeouts</span></li>
-        <li><b>45%</b><span>less time vs. raw</span></li>
+        <li><b>45%</b><span>less time</span></li>
         <li class="output-saving"><b>74%</b><span>less output read</span></li>
         <li><b>44%</b><span>lower token cost</span></li>
       </ul>
@@ -490,10 +505,9 @@
         </table>
       </div>
       <details class="caveat">
-        <p>We tested <code>glm-5.3</code> on the same sessions on 23 November 2026.</p>
-        <summary>Methodology &amp; caveats</summary>
-        <p>Raw search used <code>Bash</code>, <code>Grep</code>, and <code>Read</code> on raw session files. Atuin is v18.25.1. Each timed-out run (1 for raw, 1 for Atuin) reported no spend, so its cost is missing from the totals.</p>
-        <p>On the 11 single-device keyword questions, Atuin was faster (779 s, $3.79) than ohya (922 s, $4.15); a later run on the 5 affected questions cut ohya's wall time by 26% and cost by 18%. Single model, one test run—your results will vary.</p>
+        <summary>Methodology and caveats</summary>
+        <p>All three methods searched the same sessions with one model, <code>glm-5.3</code>. Raw search used <code>Bash</code>, <code>Grep</code>, and <code>Read</code> on the transcripts. Atuin is v18.25.1.</p>
+        <p>One raw run and one Atuin run timed out. Their cost is not in the totals.</p>
       </details>
     </section>
 
@@ -501,37 +515,36 @@
       <h2 id="h-faq">Common questions</h2>
       <details>
         <summary>Which agents does ohya work with?</summary>
-        <p>Connects tools to Claude Code, Codex, Pi, and Antigravity, and mirrors OpenCode 2.x. Any MCP client can call <code>sql</code> and <code>annotate</code>.</p>
+        <p>Setup connects the tools to Claude Code, Codex, Pi, and Antigravity. ohya also mirrors OpenCode 2.x sessions, and any MCP client can call <code>sql</code> and <code>annotate</code>.</p>
       </details>
       <details>
         <summary>Which operating systems are supported?</summary>
         <p><span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg>macOS</span> (Apple Silicon and Intel) and <span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-linux"/></svg>Linux</span> x86-64. No Windows build yet.</p>
       </details>
       <details>
-        <summary>Why doesn't my agent see the ohya tools?</summary>
+        <summary>Why doesn’t my agent see the ohya tools?</summary>
         <p>MCP tools load at session start. Open a new session after installing, or run <code>ohya doctor</code> to check setup.</p>
       </details>
       <details>
-        <summary>How long does the first import take?</summary>
-        <p>Importing 40,020 events (137 MiB) took 25 s on a quiet disk and 4.2–7.4 min on a busy one. Check progress with <code>ohya status</code>.</p>
-      </details>
-      <details>
         <summary>Does it cost extra tokens?</summary>
-        <p>Tool schemas are under 8 KB at session start, and queries return bounded rows. In the benchmark above, 36 answers cost $4.53 with ohya vs. $8.03 with raw transcript search.</p>
+        <p>The tool definitions add under 8 KB when a session starts. In the benchmark, answers cost 44% less with ohya than with raw transcript search.</p>
       </details>
       <details>
-        <summary>How do I control my local history?</summary>
-        <p>Run <code>ohya purge</code> to preview what will be removed. Add <code>--apply</code> to delete it. Uninstalling ohya keeps your database. Secret redaction can miss sensitive content. Review results before sharing them.</p>
+        <summary>How do I delete what ohya stored?</summary>
+        <p>Run <code>ohya purge</code> to preview what it removes, then add <code>--apply</code> to delete it. Uninstalling ohya keeps your database.</p>
+      </details>
+      <details>
+        <summary>Does ohya redact secrets?</summary>
+        <p>It redacts secrets from query results but can miss some. Check results before you share them.</p>
       </details>
       <details>
         <summary>Is it free?</summary>
-        <p>Local and self-hosted installations are free under the MIT license. We plan to offer <a class="inline-link" href="#cloud">Ohya Cloud</a> for $5 per month.</p>
+        <p>Yes. Local and self-hosted use is free under the MIT license. <a class="inline-link" href="#cloud">Ohya Cloud</a> is planned at $5 per month.</p>
       </details>
     </section>
 
     <section class="wrap install" id="install" aria-labelledby="h-install">
       <h2 id="h-install">Install ohya <span class="h1-dim">in one command.</span></h2>
-      <p class="topic-lede">Start locally or run your own hub across devices.</p>
       <div class="cta" data-tabs>
         <div class="cta-box">
           <div class="cta-top">
@@ -546,7 +559,7 @@
             data-copy="curl -fsSL https://github.com/nibzard/ohya/releases/latest/download/install.sh | sh"
             data-copy-text="Copy command" data-copy-say="the install command">
             <code><span class="ps1">$</span>curl -fsSL https://github.com/<wbr>nibzard/<wbr>ohya/<wbr>releases/<wbr>latest/<wbr>download/<wbr>install.sh <span class="nw">| sh</span></code>
-            <p class="pane-note"><span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-linux"/></svg>Linux</span> x86-64, or <span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg>macOS</span> without Homebrew. <a class="inline-link" href="https://github.com/nibzard/ohya/releases/latest">Inspect the release</a></p>
+            <p class="pane-note"><span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-linux"/></svg>Linux</span> x86-64, or <span class="os"><svg class="i i-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg>macOS</span> without Homebrew. <a class="inline-link" href="https://github.com/nibzard/ohya/releases/latest">Inspect the release<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ext"/></svg></a></p>
           </div>
           <div class="cta-pane" role="tabpanel" id="pane-brew-2" aria-labelledby="tab-brew-2" tabindex="0" hidden
             data-copy="brew install nibzard/tap/ohya && ohya setup" data-copy-text="Copy command" data-copy-say="the Homebrew command">
@@ -581,7 +594,7 @@
         <div class="foot-brand">
           <img class="logo logo-light" src="assets/brand/logo-light.svg" alt="ohya" width="92" height="30">
           <img class="logo logo-dark" src="assets/brand/logo-dark.svg" alt="ohya" width="92" height="30">
-          <p>One memory for all your coding agents. Local-first. Open source. Pre-release.</p>
+          <p>One memory for all your coding agents.</p>
         </div>
         <div>
           <p class="foot-h">Project</p>

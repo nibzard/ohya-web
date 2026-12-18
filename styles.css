@@ -117,6 +117,12 @@ p {
   margin: 0 0 16px;
 }
 
+/* Avoid a single word on the last line of a paragraph. Headings keep balance. */
+p,
+dd {
+  text-wrap: pretty;
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -548,6 +554,40 @@ h1 {
   color: var(--ink);
 }
 
+/* When ohya helps */
+
+.uses {
+  padding-block: 40px;
+}
+
+.uses-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 48px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.uses-list li {
+  padding-left: 16px;
+  border-left: 2px solid var(--edge);
+}
+
+.uses-list h3 {
+  margin: 0 0 6px;
+  font: 700 12px/1.5 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.uses-list p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
 /* Call to action */
 
 .cta {
@@ -678,6 +718,13 @@ h1 {
   color: var(--accent);
 }
 
+.inline-link .i {
+  width: 12px;
+  height: 12px;
+  margin-left: 4px;
+  vertical-align: -1px;
+}
+
 .cta-note {
   margin: 14px 0 0;
   font-size: 13px;
@@ -770,7 +817,6 @@ p.topic-lede {
   font-size: 18px;
   line-height: 1.5;
   color: var(--ink);
-  text-wrap: balance;
 }
 
 .topic-text code,
@@ -779,6 +825,7 @@ p.topic-lede {
 .caveat code,
 .stage code,
 .stage-extra code,
+.plans code,
 .measured code {
   padding: 1px 5px;
   background: var(--well);
@@ -793,6 +840,7 @@ p.topic-lede {
 .caveat :is(p, li) code,
 .stage :is(p, li) code,
 .stage-extra code,
+.plans :is(p, li) code,
 .measured :is(p, li) code {
   white-space: nowrap;
 }
@@ -1076,7 +1124,7 @@ p.more {
 .excerpts p { margin: 0; }
 .excerpts b { display: block; color: var(--term-accent); margin-bottom: 4px; }
 
-.chapters { display: grid; gap: 4px; }
+.chapters { display: grid; gap: 4px; margin-top: 24px; }
 .chapters button {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -1148,7 +1196,7 @@ p.more {
   color: var(--ink);
 }
 
-.stats li:first-child b {
+.stats .output-saving b {
   color: var(--accent);
 }
 
@@ -1320,15 +1368,12 @@ p.more {
 }
 
 .install h2 {
+  margin-bottom: 32px;
   font-size: clamp(2rem, 1.3rem + 2.6vw, 3.25rem);
 }
 
 .install .h1-dim {
   display: inline;
-}
-
-.install .topic-lede {
-  margin-bottom: 32px;
 }
 
 .install .cta {
@@ -1368,7 +1413,7 @@ p.more {
 }
 
 .site-foot .wrap {
-  max-width: calc(var(--wrap) + 2 * var(--gutter) + 64px);
+  max-width: calc(var(--wrap) + 2 * var(--gutter));
   padding: 32px;
   border: 1px dashed var(--edge);
 }
@@ -1535,11 +1580,12 @@ p.more {
 .hero-actions a:last-child:hover { text-decoration: underline; }
 
 .network {
-  border-top: 1px solid var(--line);
+  border-top: 1px dotted var(--edge);
   padding-top: clamp(32px, 5vw, 56px);
 }
 
-.network .topic-lede { max-width: 66ch; }
+.network .topic-lede,
+.measured .topic-lede { max-width: 66ch; }
 .network-map {
   margin: 26px 0 0;
   padding: 18px 0 24px;
@@ -1658,7 +1704,6 @@ p.more {
 .plans h3 { margin: 0 0 6px; font-size: 21px; }
 .plans b { color: var(--muted); font: 600 14px var(--mono); }
 .plans p { margin: 16px 0; }
-.plans code { font-size: .9em; }
 #cloud { background: var(--accent-soft); box-shadow: inset 0 2px var(--accent); }
 #waitlist { margin-top: 18px; }
 #waitlist label { font-size: 14px; color: var(--ink); }
@@ -1924,9 +1969,22 @@ main > :is(.topic, .pipeline, .measured, .deployment, .faq, .install) {
   padding-block: clamp(32px, 5vw, 56px);
 }
 
+@media (max-width: 860px) {
+  .uses { padding-block: 32px; }
+  .uses-list { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+
 @media (max-width: 640px) {
   .hero { gap: 24px; }
   .head-tools { gap: 7px; }
+  /* Break the closing heading at the phrase. */
+  .install .h1-dim { display: block; }
+}
+
+@media (max-width: 480px) {
+  /* Put the platforms on their own line, without a separator at the end of the first. */
+  .eyebrow > .sep:nth-last-child(2) { display: none; }
+  .eyebrow > span:last-child { flex-basis: 100%; padding-left: 12px; }
 }
 
 @media (max-width: 360px) {
@@ -2023,6 +2081,10 @@ summary::after { height: 20px; line-height: 20px; text-align: center; transition
   }
 
   .output-saving.entered { animation: highlight 1100ms ease-out; }
+  .cta-box.flash { animation: attention 900ms ease-out; }
+  @keyframes attention {
+    25% { box-shadow: 0 0 0 3px var(--accent); }
+  }
   @keyframes highlight {
     30% { background-color: color-mix(in srgb, var(--accent) 16%, transparent); }
   }
