@@ -2116,3 +2116,96 @@ summary::after { height: 20px; line-height: 20px; text-align: center; transition
 @media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
   .entered .stage-arrow::after { left: calc(50% - 3px); top: 0; animation-name: vertical-signal; }
 }
+
+/* Motion system: everything is gray except the one memory that matters. */
+
+.hero-foam {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: none;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: radial-gradient(ellipse 72% 80% at 55% 22%, #000 26%, transparent);
+  mask-image: radial-gradient(ellipse 72% 80% at 55% 22%, #000 26%, transparent);
+}
+
+.motion .hero-foam {
+  display: block;
+}
+
+.motion .hero-band::before {
+  display: none;
+}
+
+.chat-motion {
+  display: none;
+  width: 100%;
+  height: 300px;
+}
+
+.motion-live .chat-motion {
+  display: block;
+}
+
+.motion-live .chat-turn {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.motion-fig {
+  margin: 28px 0 0;
+  background: radial-gradient(ellipse at 50% 85%, var(--accent-soft), transparent 60%), var(--canvas);
+  border: 1px solid var(--line);
+}
+
+.motion-fig canvas {
+  display: block;
+  width: 100%;
+}
+
+html:not(.motion) .motion-fig,
+html:not(.motion) .foot-gate {
+  display: none;
+}
+
+.motion-fig figcaption {
+  padding: 0 16px 16px;
+  font: 13px/1.5 var(--mono);
+  color: var(--muted);
+  text-align: center;
+}
+
+.motion-beam canvas { aspect-ratio: 1120 / 330; }
+.motion-core canvas { aspect-ratio: 1120 / 250; }
+
+.foot-gate {
+  max-width: calc(var(--wrap) + 2 * var(--gutter));
+  height: 132px;
+  margin: 0 auto 24px;
+}
+
+.foot-gate canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 600px) {
+  .motion-beam canvas { aspect-ratio: auto; height: 334px; }
+  .motion-core canvas { aspect-ratio: 354 / 190; }
+  .foot-gate { height: 96px; }
+}
+
+/* The device map routes become braided fibers when the script runs. */
+.routes-motion { display: none; }
+.motion .network-map .routes { display: none; }
+.motion .routes-motion { display: block; width: 100%; height: 150px; }
+@media (max-width: 600px) {
+  .motion .routes-motion { height: 96px; }
+}

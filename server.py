@@ -57,7 +57,7 @@ def application(environ, start_response):
 
     file = (ROOT / (path.lstrip("/") or "index.html")).resolve()
     public = file.is_relative_to(ROOT / "assets") or file in (
-        ROOT / "index.html", ROOT / "app.js", ROOT / "styles.css")
+        ROOT / "index.html", ROOT / "app.js", ROOT / "motion.js", ROOT / "styles.css")
     if method in ("GET", "HEAD") and public and file.is_file():
         mime = mimetypes.guess_type(file.name)[0] or "application/octet-stream"
         size = file.stat().st_size

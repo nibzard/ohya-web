@@ -45,6 +45,7 @@ a number.
 | `wrangler.jsonc`, `.assetsignore` | Cloudflare Worker settings and the list of private files |
 | `migrations/` | The D1 schema of the `waitlist` table |
 | `app.js` | The theme switch, the tabs, the copy buttons, and the mobile menu |
+| `motion.js` | The canvas animations: memory foam, recall, beam, core plane, the braided device map routes, and index gate |
 | `assets/brand/` | The logo, the icon, and the social preview, with their license |
 | `assets/icons/antigravity.png` | The Antigravity logo, 60 px for a 20 px icon. The other agent logos are inline symbols in `index.html`. |
 | `assets/macos-menu-bar.webp` | The screenshot of the macOS menu bar app, cropped to the app window from hub `docs/assets/macos-menu-bar.webp` |
@@ -128,6 +129,12 @@ segment. `server.py` saves signups but does not call Resend.
 - The hero example plays once and has a replay button. The demo, diagrams,
   and benchmark highlights play on first view. Reduced motion keeps the
   final content visible and hides the replay button.
+- `motion.js` draws the canvas figures. Everything in them is gray
+  except the one memory that matters, which uses `--accent`. A sketch
+  runs only while it is on screen. With reduced motion, each figure
+  shows one still frame, and the hero shows the static chat. Without a
+  script, the page keeps the static chat and the SVG routes of the
+  device map.
 - The rules for narrow screens start at the line `/* Narrow screens */`.
   The widths are 1080, 960, 860, 720, 640, and 520 px.
 - The benchmark table holds numbers only, so it fits a phone screen

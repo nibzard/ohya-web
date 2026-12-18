@@ -320,6 +320,8 @@
     chat.classList.remove("entered");
     void chat.offsetWidth;
     chat.classList.add("entered");
+    var canvas = chat.querySelector("canvas");
+    if (canvas && canvas.motionRestart) canvas.motionRestart();
   });
 
   // Every route runs from its device to the shared hub.
@@ -351,6 +353,8 @@
       selectDevice(index);
       void map.offsetWidth;
       map.classList.add("entered");
+      var braid = map.querySelector("canvas");
+      if (braid && braid.motionRestart) braid.motionRestart();
     });
   });
   selectDevice(2);
