@@ -70,6 +70,12 @@
   name server change. Check the registry with
   `dig +norec NS ohya.cloud @ns01.trs-dns.com`.
 - A new deploy can take about a minute to replace cached HTML.
+- `wrangler deploy` prints "Read N files" before it applies
+  `.assetsignore`, so N includes `.git`. After a deploy, check with
+  `curl` that `/learnings.md`, `/server.py`, and `/.git/config` return
+  404.
+- The GitHub repository is public. Before a push, search the outgoing
+  commits for private hostnames and paths, such as the tailnet name.
 
 ## Resend waitlist, 2026-12-18
 
